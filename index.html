@@ -313,6 +313,21 @@ input,textarea,select,.step{border-width:1px;border-radius:11px}
 @media(max-width:370px){.scene{height:226px}.scene-copy{padding-top:18px;padding-left:13px;width:47%}.scene-copy b{font-size:20px}.scene-copy p{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.buddy{animation:none}}
 
+
+/* Persistent file connection status — quiet, visible, and accessible. */
+.file-panel{border:1px solid var(--line);border-radius:15px;background:var(--paper);padding:14px;margin:12px 0}
+.file-line{display:flex;gap:9px;align-items:center;font-size:15px}
+.file-dot{flex:none;width:9px;height:9px;border-radius:50%;background:var(--mute)}
+.file-dot[data-state=ready]{background:#627761}
+.file-dot[data-state=saving],.file-dot[data-state=loading]{background:var(--gold)}
+.file-dot[data-state=error],.file-dot[data-state=conflict],.file-dot[data-state=permission]{background:var(--red)}
+.file-detail{font-size:12px;line-height:1.65;margin:7px 0 12px;color:var(--mute);overflow-wrap:anywhere}
+.file-actions{display:flex;flex-wrap:wrap;gap:8px}.file-actions button{flex:1 1 132px;white-space:normal;padding:9px 10px;line-height:1.4;min-height:44px;font-size:13px}
+.file-actions button:disabled{opacity:.45;cursor:not-allowed}
+.file-notice{border:1px solid var(--line);background:var(--card);border-radius:13px;margin:0 0 13px;padding:9px 11px;display:flex;gap:8px;align-items:center;justify-content:space-between}
+.file-notice b{display:block;font-size:12px;font-weight:600}.file-notice span{font-size:11px;color:var(--mute);display:block;line-height:1.5}
+.file-notice a{display:flex;align-items:center;flex:none;text-decoration:none;font-size:12px;min-height:32px;padding:0 12px}
+
 </style>
 </head>
 <body>
@@ -324,6 +339,7 @@ input,textarea,select,.step{border-width:1px;border-radius:11px}
     <div><b>앱으로 설치하기</b><p id="installTxt">홈 화면에 아이콘을 만들면 주소창 없이 앱처럼 열려요.</p></div>
     <button type="button" class="btn gold sm" id="installBtn">설치</button>
   </div>
+  <div class="file-notice" id="fileNotice" hidden><div><b id="fileNoticeTitle">저장 파일 연결</b><span id="fileNoticeText"></span></div><a href="#settings" class="chip">설정</a></div>
   <div class="hero" id="hero"></div>
   <h2 class="section-title">나의 기승 기록</h2>
   <div class="stats" id="stats"></div>
@@ -398,12 +414,25 @@ input,textarea,select,.step{border-width:1px;border-radius:11px}
   </div>
   <div class="card">
     <h2>내 데이터</h2>
-    <p class="help">기록은 이 폰에만 저장돼요. 폰을 바꾸거나 앱을 지우기 전에 백업 파일을 저장해 두세요.</p>
+    <p class="help">휴대폰의 JSON 파일을 연결하면 기록할 때마다 자동으로 저장해요. 앱을 지워도 파일은 남고 다시 연결할 수 있어요.</p>
+    <div class="file-panel">
+      <div class="file-line"><span class="file-dot" id="fileDot"></span><b id="fileTitle" role="status" aria-live="polite">저장 파일 확인 중</b></div>
+      <p class="file-detail" id="fileDetail"></p>
+      <div class="file-actions">
+        <button type="button" class="btn sm" id="fileCreate">새 저장 파일 만들기</button>
+        <button type="button" class="btn sub sm" id="fileOpen">기존 파일 연결</button>
+        <button type="button" class="btn sm" id="fileResume" hidden>파일 권한 다시 연결</button>
+        <button type="button" class="btn sub sm" id="fileUseDisk" hidden>파일 기록 불러오기</button>
+        <button type="button" class="btn sub sm" id="fileDisconnect" hidden>연결 해제</button>
+      </div>
+    </div>
+    <p class="help">별도 백업은 파일 연결 여부와 관계없이 사용할 수 있어요.</p>
     <p class="help" id="dcount"></p>
     <div class="btnrow">
       <button type="button" class="btn sm" id="bkSave">백업 파일 저장</button>
       <button type="button" class="btn sub sm" id="bkLoad">백업 파일 불러오기</button>
       <input type="file" id="bkFile" accept="application/json,.json" hidden>
+      <button type="button" class="btn sub sm" id="bkRecovery" hidden>충돌 전 브라우저 기록 백업</button>
     </div>
     <details style="margin-top:14px">
       <summary style="cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center">예전 승마 일지(Claude)에서 옮기기</summary>
@@ -488,6 +517,7 @@ input,textarea,select,.step{border-width:1px;border-radius:11px}
 
 <div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="undo" type="button" hidden>되돌리기</button></div>
 
+<script src="./file-sync.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -545,6 +575,7 @@ function compo(r){
 
 
 /* ---------- 상태 ---------- */
+let fileSync=null,applyingFile=false,cachePresent=false;
 let rides=[],horses=[],prof={kind:"profile",id:"profile"},editId=null,rating=0,steps=[],mTouched=false,selHorse=null,
  lastDel=null,tTimer,newId=null,openId=null,draft=null,draftId=null,mY,mM,selDay=null,pSteps=[],albumPage=null,showAllG=false,buddyId=null,openHorse=null;
 const today=()=>{const t=new Date();t.setMinutes(t.getMinutes()-t.getTimezoneOffset());return t.toISOString().slice(0,10)};
@@ -559,7 +590,11 @@ const jo=(w,a,b)=>{const c=String(w).charCodeAt(String(w).length-1);return w+((c
 const daysBetween=(a,b)=>Math.round((new Date(b+"T00:00")-new Date(a+"T00:00"))/864e5);
 const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 function lsLoad(k,d){try{const v=JSON.parse(localStorage.getItem(k)||"null");return v??d}catch(e){return d}}
-function persist(){try{localStorage.setItem(LS,JSON.stringify(rides));localStorage.setItem(LSH,JSON.stringify(horses));localStorage.setItem(LSP,JSON.stringify(prof))}catch(e){toast("저장 공간이 부족해요 — 백업 파일을 저장해 주세요")}}
+function persist(){
+  try{localStorage.setItem(LS,JSON.stringify(rides));localStorage.setItem(LSH,JSON.stringify(horses));localStorage.setItem(LSP,JSON.stringify(prof));cachePresent=true}
+  catch(e){toast("브라우저 저장 공간이 부족해요 — 파일 저장 상태를 확인해 주세요")}
+  if(!applyingFile&&fileSync)fileSync.changed();
+}
 function saveDoc(o){
   if(o.kind==="profile")prof=o;else{const arr=o.kind==="horse"?horses:rides,i=arr.findIndex(x=>x.id===o.id);if(i>=0)arr[i]=o;else arr.push(o)}
   persist();drawAll();
@@ -931,11 +966,14 @@ $("#p-save").addEventListener("click",()=>{
     coach:$("#p-coach").value.trim(),time:$("#p-time").value||"",goal:g===""?"":Math.max(0,Math.min(60,parseInt(g,10)||0)),steps:pSteps.map(x=>({g:x.g,min:x.min}))}));
   toast("설정을 저장했어요");
 });
+function downloadBackup(data,name){
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
+}
 $("#bkSave").addEventListener("click",()=>{
   prof.lastBackup=today();persist();drawMe();
-  const blob=new Blob([JSON.stringify(backupObj(),null,1)],{type:"application/json"});
-  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`승마일지-백업-${today()}.json`;document.body.appendChild(a);a.click();
-  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast("백업 파일을 저장했어요");
+  downloadBackup(backupObj(),`승마일지-백업-${today()}.json`);toast("백업 파일을 저장했어요");
 });
 $("#bkLoad").addEventListener("click",()=>$("#bkFile").click());
 $("#bkFile").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;readImport(await f.text());e.target.value=""});
@@ -951,10 +989,74 @@ window.addEventListener("appinstalled",()=>{$("#installBox").hidden=true;toast("
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))navigator.serviceWorker.register("sw.js").catch(()=>{});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 
+/* ---------- 실제 저장 파일 ---------- */
+const RECOVERY_KEY="riding-memo-pre-file-restore";
+const fileTitles={none:"저장 파일 미연결",unsupported:"이 브라우저는 직접 파일 연결을 지원하지 않아요",loading:"저장 파일 확인 중",ready:"자동 저장 연결됨",saving:"파일에 저장 중…",permission:"파일 권한 확인 필요",conflict:"파일과 브라우저 기록이 달라요",error:"파일 저장 확인 필요"};
+function showFileStatus(info){
+  const {state,name,lastSaved,detail,sessionOnly,supported}=info;
+  $("#fileDot").dataset.state=state;$("#fileTitle").textContent=fileTitles[state]||state;
+  const message={
+    none:"처음 한 번 파일을 만들어 연결하거나 기존 저장 파일을 선택해 주세요.",
+    unsupported:"최신 Android Chrome에서 직접 파일 연결을 사용할 수 있어요. 이 브라우저에서는 아래의 수동 백업을 이용하세요.",
+    loading:"기록을 안전하게 확인하고 있어요.",
+    ready:"기승 기록, 말 정보, 설정을 자동으로 이 파일에 기록해요.",
+    saving:"브라우저 기록을 파일에 쓰고 있어요. 저장 완료까지 잠시 기다려 주세요.",
+    permission:"브라우저 기록은 남아 있어요. 파일 접근 권한을 다시 허용해 주세요.",
+    conflict:"두 기록을 보호하기 위해 자동 저장을 정지했어요. 현재 기록을 별도 백업하거나 새 파일로 보관한 뒤 파일 기록을 불러올 수 있어요.",
+    error:"자동 저장이 완료되지 않았어요. 브라우저 기록은 유지하며, 다시 연결하거나 별도 백업할 수 있어요."
+  }[state];
+  const parts=[name?name:null,detail||message,lastSaved?`마지막 파일 확인·저장: ${new Date(lastSaved).toLocaleString("ko-KR")}`:null,sessionOnly?"이 브라우저는 연결 정보를 기억하지 못해요. 다음 실행 때 다시 연결해 주세요.":null].filter(Boolean);
+  $("#fileDetail").textContent=parts.join("\n");$("#fileDetail").style.whiteSpace="pre-line";
+  $("#fileCreate").hidden=!supported;$("#fileOpen").hidden=!supported;
+  $("#fileCreate").disabled=state==="loading"||state==="saving";$("#fileOpen").disabled=state==="loading"||state==="saving";
+  $("#fileResume").hidden=!(name&&["permission","error"].includes(state));
+  $("#fileUseDisk").hidden=state!=="conflict"||!name;
+  $("#fileDisconnect").hidden=!name||["loading","saving"].includes(state);
+  $("#fileNotice").hidden=!["none","saving","permission","conflict","error","unsupported"].includes(state);
+  $("#fileNoticeTitle").textContent=state==="none"?"기록을 저장 파일에 연결하세요":fileTitles[state];
+  $("#fileNoticeText").textContent=state==="none"?"휴대폰의 JSON 파일로 자동 보관할 수 있어요.":state==="unsupported"?"설정에서 백업 파일을 저장할 수 있어요.":state==="saving"?"저장이 완료될 때까지 잠시 기다려 주세요.":"설정 → 내 데이터에서 확인해 주세요.";
+}
+function replaceWithFile(data){
+  applyingFile=true;
+  try{
+    horses=data.horses;rides=data.rides;prof=Object.assign({kind:"profile",id:"profile"},data.profile);
+    buddyId=null;selHorse=null;albumPage=null;openId=null;openHorse=null;lastDel=null;
+    if(prof.palette)applyPal(prof.palette);migrate();persist();fillProfile();drawAll();
+  }finally{applyingFile=false}
+}
+function showRecovery(){
+  try{$("#bkRecovery").hidden=!localStorage.getItem(RECOVERY_KEY)}catch(e){}
+}
+$("#fileCreate").addEventListener("click",()=>fileSync?.choose(true));
+$("#fileOpen").addEventListener("click",()=>fileSync?.choose(false));
+$("#fileResume").addEventListener("click",()=>fileSync?.resume());
+$("#fileDisconnect").addEventListener("click",()=>fileSync?.disconnect());
+$("#fileUseDisk").addEventListener("click",()=>{
+  if(!window.confirm("연결된 파일의 기록으로 바꿀까요? 지금 브라우저 기록은 별도 백업으로 보관합니다."))return;
+  const previous=backupObj();
+  // Save a distinct recovery snapshot; no old file is overwritten.
+  try{localStorage.setItem(RECOVERY_KEY,JSON.stringify(previous));showRecovery()}
+  catch(e){toast("복구용 기록을 보관하지 못했어요. 먼저 백업 파일을 저장해 주세요.");return}
+  downloadBackup(previous,`승마일지-충돌전-백업-${today()}.json`);
+  fileSync?.useDisk();
+});
+$("#bkRecovery").addEventListener("click",()=>{
+  try{const saved=JSON.parse(localStorage.getItem(RECOVERY_KEY)||"null");if(saved)downloadBackup(saved,`승마일지-충돌전-백업-${today()}.json`)}catch(e){toast("복구 백업을 읽지 못했어요")}
+});
+
 /* ---------- 시작 ---------- */
+try{cachePresent=[LS,LSH,LSP].some(k=>localStorage.getItem(k)!==null)}catch(e){}
 rides=lsLoad(LS,[]);horses=lsLoad(LSH,[]);prof=Object.assign({kind:"profile",id:"profile"},lsLoad(LSP,{}));
 let pk="classic";try{const old=localStorage.getItem(LSC);pk=prof.palette||(old==="mint"?"classic":old)||"classic"}catch(e){}
-applyPal(pk);migrate();drawGaits();fillProfile();drawAll();route();
+applyPal(pk);migrate();drawGaits();fillProfile();drawAll();route();showRecovery();
+if(typeof RidingFileSync==="function"){
+  fileSync=new RidingFileSync({getSnapshot:backupObj,replaceSnapshot:replaceWithFile,hasCache:()=>cachePresent,onStatus:showFileStatus});
+  // Avoid editing a stale cache until the remembered file has been checked.
+  const views=Array.from(document.querySelectorAll(".view,.tabbar"));
+  views.forEach(v=>v.inert=true);
+  fileSync.init().finally(()=>views.forEach(v=>v.inert=false));
+}else showFileStatus({state:"unsupported",supported:false});
+
 }
 </script>
 </body>
