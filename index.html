@@ -329,6 +329,25 @@ input,textarea,select,.step{border-width:1px;border-radius:11px}
 .file-notice b{display:block;font-size:12px;font-weight:600}.file-notice span{font-size:11px;color:var(--mute);display:block;line-height:1.5}
 .file-notice a{display:flex;align-items:center;flex:none;text-decoration:none;font-size:12px;min-height:32px;padding:0 12px}
 
+
+/* Phone editor: the horse and action buttons stay on-screen while only options scroll. */
+@media(max-width:699px){
+ #hv .sheet.full{display:flex;flex-direction:column;height:100%;max-height:100%;overflow:hidden}
+ #hv .sheet.full > h2{flex:none;margin:4px 48px 8px 0}
+ #hv .maker{display:flex;flex-direction:column;flex:1;min-height:0;gap:10px;overflow:hidden}
+ #hv .maker > div:first-child{flex:none}
+ #hv .maker > div:nth-child(2){flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:0 4px 12px;scroll-padding:8px}
+ #hv .preview{position:relative;top:auto;display:grid;grid-template-columns:minmax(108px,44%) minmax(0,1fr);grid-template-rows:1fr 1fr;column-gap:12px;align-items:center;padding:5px 10px;text-align:left}
+ #hv #pv{grid-row:1 / 3;grid-column:1;height:clamp(112px,35vw,146px);min-height:clamp(112px,35vw,146px);max-height:clamp(112px,35vw,146px)}
+ #hv #pv > svg{max-width:146px}
+ #hv .preview .pn{grid-column:2;grid-row:1;align-self:end;min-height:0;margin:0 0 5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:19px}
+ #hv #rand{grid-column:2;grid-row:2;align-self:start;justify-self:start;white-space:normal;text-align:center;font-size:12px;min-height:36px;padding:7px 10px}
+ #hv .foot{position:static;flex:none;margin-top:8px}
+}
+@media(max-width:699px) and (max-height:520px){
+ #hv #pv{height:100px;min-height:100px;max-height:100px}
+}
+
 </style>
 </head>
 <body>
@@ -384,7 +403,7 @@ input,textarea,select,.step{border-width:1px;border-radius:11px}
 
 <!-- 설정 -->
 <section class="view" id="v-settings"><div class="wrap">
-  <div class="top"><div><p>내 정보와 기본값 · v9</p><h1>설정</h1></div></div>
+  <div class="top"><div><p>내 정보와 기본값 · v10</p><h1>설정</h1></div></div>
   <div class="card">
     <div class="me"><div class="av" id="av">나</div><div><h2 id="mename">내 정보</h2><p id="mesub"></p></div></div>
     <div class="row2">
@@ -496,7 +515,7 @@ input,textarea,select,.step{border-width:1px;border-radius:11px}
   <h2 id="mh">말 꾸미기</h2>
   <div class="maker">
     <div><div class="preview"><div id="pv"><svg class="pony plush" viewBox="-45 -80 600 600" width="600" height="600" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg></div><div class="pn" id="pvn"></div>
-      <button type="button" class="chip" id="rand">아무렇게나 꾸미기</button></div></div>
+      <button type="button" class="chip" id="rand">랜덤 꾸미기</button></div></div>
     <div>
       <label for="hn" style="margin-top:4px">이름</label><input id="hn" maxlength="20" placeholder="예: 바람이">
       <span class="lab">체형</span><div class="chips" id="o-build"></div>
@@ -557,11 +576,12 @@ function plushLayers(h){
   if(h.socks==="front"||h.socks==="all")paths.push("socks-front");
   if(h.socks==="rear"||h.socks==="all")paths.push("socks-rear");
   const style=h.maneLength;
+  const pinto=a=>a==="coat7"?`<image href="./assets/pinto-${style==="short"||style==="medium"?style:"long"}.webp" width="510" height="512" x="0" y="0"/>`:null;
   if(style==="short"||style==="medium"){
     const idx=["base",...Array.from({length:8},(_,i)=>"coat"+i),...Array.from({length:6},(_,i)=>"mane"+i),"star","stripe","blaze","snip","socks-front","socks-rear"];
-    return paths.map(a=>{const i=idx.indexOf(a);return `<svg x="0" y="0" width="510" height="512" viewBox="${i%5*320} ${Math.floor(i/5)*320} 320 320" preserveAspectRatio="none" overflow="hidden"><image href="./assets/${style}-atlas.webp" x="0" y="0" width="1600" height="1600"/></svg>`}).join("");
+    return paths.map(a=>{const special=pinto(a);if(special)return special;const i=idx.indexOf(a);return `<svg x="0" y="0" width="510" height="512" viewBox="${i%5*320} ${Math.floor(i/5)*320} 320 320" preserveAspectRatio="none" overflow="hidden"><image href="./assets/${style}-atlas.webp" x="0" y="0" width="1600" height="1600"/></svg>`}).join("");
   }
-  return paths.map(a=>`<image href="./assets/${a}.webp" width="510" height="512" x="0" y="0"/>`).join("");
+  return paths.map(a=>pinto(a)||`<image href="./assets/${a}.webp" width="510" height="512" x="0" y="0"/>`).join("");
 }
 function face(h){
   return `<svg class="face plush" viewBox="${h.maneLength==="short"||h.maneLength==="medium"?"40 0 280 255":"0 0 300 255"}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${plushLayers(h)}</svg>`;
