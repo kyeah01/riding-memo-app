@@ -1,6 +1,6 @@
 // 승마 일지 — 오프라인에서도 열리도록 앱 파일을 저장해 둡니다.
-const VERSION = "riding-file-v5";
-const SHELL = ["./", "./index.html", "./file-sync.js", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/maskable-512.png", "./icons/apple-touch-icon.png", "./assets/base.webp", "./assets/blaze.webp", "./assets/coat0.webp", "./assets/coat1.webp", "./assets/coat2.webp", "./assets/coat3.webp", "./assets/coat4.webp", "./assets/coat5.webp", "./assets/coat6.webp", "./assets/coat7.webp", "./assets/mane0.webp", "./assets/mane1.webp", "./assets/mane2.webp", "./assets/mane3.webp", "./assets/mane4.webp", "./assets/mane5.webp", "./assets/snip.webp", "./assets/socks-front.webp", "./assets/socks-rear.webp", "./assets/star.webp", "./assets/stripe.webp"];
+const VERSION = "riding-mane-v6";
+const SHELL = ["./", "./index.html", "./file-sync.js", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/maskable-512.png", "./icons/apple-touch-icon.png", "./assets/short-atlas.webp", "./assets/medium-atlas.webp", "./assets/base.webp", "./assets/blaze.webp", "./assets/coat0.webp", "./assets/coat1.webp", "./assets/coat2.webp", "./assets/coat3.webp", "./assets/coat4.webp", "./assets/coat5.webp", "./assets/coat6.webp", "./assets/coat7.webp", "./assets/mane0.webp", "./assets/mane1.webp", "./assets/mane2.webp", "./assets/mane3.webp", "./assets/mane4.webp", "./assets/mane5.webp", "./assets/snip.webp", "./assets/socks-front.webp", "./assets/socks-rear.webp", "./assets/star.webp", "./assets/stripe.webp"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

@@ -499,10 +499,11 @@ input,textarea,select,.step{border-width:1px;border-radius:11px}
     <div>
       <label for="hn" style="margin-top:4px">이름</label><input id="hn" maxlength="20" placeholder="예: 바람이">
       <span class="lab">털색</span><div class="sw" id="o-coat"></div>
+      <span class="lab">갈기 길이</span><div class="chips" id="o-mane-length"></div>
       <span class="lab">갈기색</span><div class="sw" id="o-mane"></div>
       <span class="lab">얼굴 무늬</span><div class="chips" id="o-mark"></div>
       <span class="lab">흰 양말</span><div class="chips" id="o-socks"></div>
-      <span class="lab">프로필 배경색</span><div class="sw" id="o-accent"></div>
+      
       <div class="row2"><div><label for="ha">나이</label><div class="tot"><input id="ha" type="number" min="0" max="40" inputmode="numeric" placeholder="7" style="width:100%"><span>살</span></div></div>
       <div><span class="lab">성별</span><div class="chips" id="o-sex"></div></div></div>
       <label for="hm">메모</label><input id="hm" maxlength="60" placeholder="예: 겁이 조금 많음, 왼쪽 구보 잘 나옴">
@@ -527,19 +528,17 @@ const LS="riding-memo-v1",LSH="riding-memo-horses-v1",LSP="riding-memo-profile-v
 /* ---------- 말 꾸미기 옵션 ---------- */
 const COATS={"갈색":["#9a5d39"],"밤색":["#d48242"],"흑마":["#323034"],"백마":["#e4dfd3"],"회색":["#9b9fa1"],"황금색":["#d9b56e"],"크림":["#e7cda5"],"얼룩":["#e0d8cb"]};
 const MANES={"검정":"#302b2c","진갈색":"#77523d","금발":"#dac08e","흰색":"#e5dfd3","붉은색":"#a34b35","회색":"#908c88"};
-const FORES={short:"짧게",long:"길게",braid:"땋기"};
+const MANE_LENGTHS={short:"짧게",medium:"중간",long:"길게"};
 const MARKS={none:"없음",star:"별",stripe:"가는 줄",blaze:"넓은 줄",snip:"코끝"};
 const EYES={round:"동글",sparkle:"반짝",sleepy:"졸린",angry:"화난"};
 const SEXES={"여":"여 (암말)","남":"남 (수말)","거":"거 (거세마)"};
 const profile=h=>[/^\d+$/.test(String(h.age??""))?h.age+"살":"",SEXES[h.sex]?h.sex:""].filter(Boolean).join(" · ");
 const ACCS={none:"없음",bow:"리본",flower:"꽃",bridle:"굴레"};
-const ACCENTS=["#263d54","#976c74","#627761","#b79a67","#825c43","#a28b9f"];
 function hash(s){let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)}
 function pickK(o,n){const k=Object.keys(o);return k[n%k.length]}
-function defaultLook(seed){const h=hash(seed);return{coat:pickK(COATS,h),mane:pickK(MANES,h>>3),fore:"short",mark:pickK(MARKS,h>>7),socks:pickK(SOCKS,h>>9),eye:"round",acc:"none",accent:ACCENTS[(h>>13)%ACCENTS.length]}}
+function defaultLook(seed){const h=hash(seed);return{coat:pickK(COATS,h),mane:pickK(MANES,h>>3),fore:"short",maneLength:pickK(MANE_LENGTHS,h>>4),mark:pickK(MARKS,h>>7),socks:pickK(SOCKS,h>>9),eye:"round",acc:"none"}}
 const coatOf=h=>COATS[h.coat]||COATS["갈색"];
 const maneOf=h=>MANES[h.mane]||"#2a1d18";
-const safeC=c=>/^#[0-9a-f]{6}$/i.test(c||"")?c:"#1d4ed8";
 
 // Photographic plush character: the SVG is only a viewport for stacked
 // transparent WebP texture assets. No animal shapes are drawn with vectors.
@@ -550,10 +549,15 @@ function plushLayers(h){
   if(["star","stripe","blaze","snip"].includes(h.mark))paths.push(h.mark);
   if(h.socks==="front"||h.socks==="all")paths.push("socks-front");
   if(h.socks==="rear"||h.socks==="all")paths.push("socks-rear");
+  const style=h.maneLength;
+  if(style==="short"||style==="medium"){
+    const idx=["base",...Array.from({length:8},(_,i)=>"coat"+i),...Array.from({length:6},(_,i)=>"mane"+i),"star","stripe","blaze","snip","socks-front","socks-rear"];
+    return paths.map(a=>{const i=idx.indexOf(a);return `<svg x="0" y="0" width="510" height="512" viewBox="${i%5*320} ${Math.floor(i/5)*320} 320 320" preserveAspectRatio="none" overflow="hidden"><image href="./assets/${style}-atlas.webp" x="0" y="0" width="1600" height="1600"/></svg>`}).join("");
+  }
   return paths.map(a=>`<image href="./assets/${a}.webp" width="510" height="512" x="0" y="0"/>`).join("");
 }
 function face(h){
-  return `<svg class="face plush" viewBox="0 0 300 255" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${plushLayers(h)}</svg>`;
+  return `<svg class="face plush" viewBox="${h.maneLength==="short"||h.maneLength==="medium"?"40 0 280 255":"0 0 300 255"}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${plushLayers(h)}</svg>`;
 }
 function pony(h){
   return `<svg class="pony plush" viewBox="0 0 510 512" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${plushLayers(h)}</svg>`;
@@ -707,7 +711,7 @@ function drawHerd(){
   $("#herdSub").textContent=`내 말 ${horses.length}마리`;
   $("#herd").innerHTML=horses.slice().sort((a,b)=>(a.created||0)-(b.created||0)).map(h=>{
     const n=rides.filter(r=>r.horseId===h.id).length;
-    return `<button type="button" class="hcard" data-hprof="${esc(h.id)}"><div class="pic" style="background:color-mix(in srgb,${safeC(h.accent)} 16%,var(--card))">${face(h)}</div><b>${esc(h.name)}</b><small>${esc([profile(h),n?n+"번 탔어요":"아직 안 탔어요"].filter(Boolean).join(" · "))}</small></button>`}).join("")
+    return `<button type="button" class="hcard" data-hprof="${esc(h.id)}"><div class="pic" style="background:var(--sky)">${face(h)}</div><b>${esc(h.name)}</b><small>${esc([profile(h),n?n+"번 탔어요":"아직 안 탔어요"].filter(Boolean).join(" · "))}</small></button>`}).join("")
     +`<button type="button" class="hcard add" data-hnew><div><span>+</span>새 말 만들기</div></button>`;
 }
 function openHorseProfile(id){
@@ -739,7 +743,7 @@ function drawMonth(){
   const byH={};mr.forEach(r=>{const k=r.horseId||r.horse;byH[k]=(byH[k]||0)+1});
   const max=Math.max(1,...Object.values(byH));
   const hrows=Object.entries(byH).sort((a,b)=>b[1]-a[1]).map(([k,n])=>{const h=horses.find(x=>x.id===k)||horseOf({horse:k});
-    return `<div class="hrow">${face(h)}<span>${esc(h.name)}</span><span class="track"><i style="width:${n/max*100}%;background:${safeC(h.accent)}"></i></span><span>${n}회</span></div>`}).join("");
+    return `<div class="hrow">${face(h)}<span>${esc(h.name)}</span><span class="track"><i style="width:${n/max*100}%;background:var(--pri)"></i></span><span>${n}회</span></div>`}).join("");
   const gt={};mr.forEach(r=>stepsOf(r).forEach(x=>{if(+x.min)gt[x.g]=(gt[x.g]||0)+(+x.min)}));
   const all={steps:Object.entries(gt).sort((a,b)=>GAITS.indexOf(a[0])-GAITS.indexOf(b[0])).map(([g,min])=>({g,min}))};
   $("#mpanel").innerHTML=mr.length?`<div class="ch" style="margin-bottom:4px"><h2>이 달에 탄 말</h2></div>${hrows}${all.steps.length?`<div class="ch" style="margin:16px 0 0"><h2>운동 시간</h2></div>${compo(all)}`:""}`:`<p class="empty-note">이 달에는 기록이 없어요.<br>달력의 날짜를 누르면 그날 기록을 쓸 수 있어요.</p>`;
@@ -844,13 +848,12 @@ function drawMaker(){
   $("#pv").innerHTML=pony(draft);$("#pvn").textContent=$("#hn").value.trim()||"이름 없는 말";
   const sw=(id,obj,key,col)=>$(id).innerHTML=Object.keys(obj).map(k=>`<button type="button" data-k="${key}" data-v="${k}" aria-pressed="${draft[key]===k}" aria-label="${k}" title="${k}" style="background:${col(k)}"></button>`).join("");
   sw("#o-coat",COATS,"coat",k=>COATS[k][0]);sw("#o-mane",MANES,"mane",k=>MANES[k]);
-  $("#o-accent").innerHTML=ACCENTS.map(c=>`<button type="button" data-k="accent" data-v="${c}" aria-pressed="${draft.accent===c}" aria-label="포인트 색" style="background:${c}"></button>`).join("");
   const ch=(id,obj,key)=>$(id).innerHTML=Object.entries(obj).map(([k,l])=>`<button type="button" class="chip" data-k="${key}" data-v="${k}" aria-pressed="${draft[key]===k}">${l}</button>`).join("");
-  ch("#o-sex",{"여":"여","남":"남","거":"거"},"sex");ch("#o-mark",MARKS,"mark");ch("#o-socks",SOCKS,"socks");
+  ch("#o-mane-length",MANE_LENGTHS,"maneLength");ch("#o-sex",{"여":"여","남":"남","거":"거"},"sex");ch("#o-mark",MARKS,"mark");ch("#o-socks",SOCKS,"socks");
 }
 function openMaker(id){
   const h=id&&horses.find(x=>x.id===id);draftId=h?h.id:null;
-  draft=h?Object.assign({socks:"none"},h):Object.assign({},defaultLook(Date.now()+""));
+  draft=h?Object.assign({socks:"none",maneLength:"long"},h):Object.assign({},defaultLook(Date.now()+""));
   $("#hn").value=h?h.name:"";$("#ha").value=h&&h.age!==""&&h.age!=null?h.age:"";draft.sex=h?h.sex||"":"";$("#hm").value=h?h.memo||"":"";
   $("#mh").textContent=h?"말 꾸미기":"새 말 만들기";$("#hdel").hidden=!h;$("#hdel").dataset.ok="";$("#hdel").textContent="이 말 삭제";
   drawMaker();openOv("#hv");
@@ -902,7 +905,7 @@ $("#hsave").addEventListener("click",()=>{
   const name=$("#hn").value.trim();if(!name){$("#hn").focus();toast("말 이름을 적어 주세요");return}
   const old=draftId&&horses.find(x=>x.id===draftId);
   const h={kind:"horse",id:draftId||uid("h"),name,memo:$("#hm").value.trim(),age:$("#ha").value===""?"":Math.max(0,Math.min(40,parseInt($("#ha").value,10)||0)),sex:SEXES[draft.sex]?draft.sex:"",
-    coat:draft.coat,mane:draft.mane,fore:draft.fore,mark:draft.mark,socks:draft.socks||"none",eye:draft.eye,acc:draft.acc,accent:draft.accent,created:old?.created||Date.now()};
+    coat:draft.coat,mane:draft.mane,fore:draft.fore,maneLength:MANE_LENGTHS[draft.maneLength]?draft.maneLength:"long",mark:draft.mark,socks:draft.socks||"none",eye:draft.eye,acc:draft.acc,accent:old?.accent,created:old?.created||Date.now()};
   if(!old){selHorse=h.id;buddyId=h.id}
   rides.filter(r=>r.horseId===h.id&&r.horse!==name).forEach(r=>{r.horse=name});
   saveDoc(h);closeOv("#hv");toast(old?"말을 꾸몄어요":`${jo(name,"이","가")} 마구간에 들어왔어요`);
