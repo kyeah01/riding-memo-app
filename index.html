@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="ko" data-palette="mint">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1db394">
+<meta name="description" content="탈 때마다 말 인형를 한 마리씩 모으는 나만의 승마 기록장">
+<title>승마 일지</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="승마 일지">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* 참고: Finch(캐릭터가 중심인 홈), Duolingo(눌리는 통통한 버튼·둥근 카드), 포켓몬 슬립(빈칸을 채우는 도감), 토스(한 화면 한 가지 일) */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#111514);--paper:light-dark(#f5f7f6,#171c1b);--card:light-dark(#ffffff,#1c2321);
+ --line:light-dark(#e5e9e8,#2a3230);--line-d:light-dark(#d6dcda,#232b29);--ink:light-dark(#1f2624,#eef2f1);--mute:light-dark(#6c7774,#9aa6a3);
+ --gold:#ffb020;--gold-d:#e0930b;--gold-soft:light-dark(#fff4d6,#3a2f12);--red:light-dark(#e5484d,#ff8a8f);
+ --sand:light-dark(#f4e4c6,#2c2820);--fence:light-dark(#d4a46a,#6e5233);--grass:light-dark(#8fd18a,#3d6e3a);
+ --fd:"Jua","Noto Sans KR",system-ui,sans-serif;--fb:"Noto Sans KR",system-ui,sans-serif}
+:root,:root[data-palette=mint]{--pri:#1db394;--pri-d:#13917a;--pri-soft:light-dark(#e2f7f1,#173a32);--pri-ink:light-dark(#0f8a73,#6fe0c6);--sky:light-dark(#dff6ef,#16302a)}
+:root[data-palette=blue]{--pri:#3b6ef0;--pri-d:#2a55c9;--pri-soft:light-dark(#e7eefe,#1b2a4d);--pri-ink:light-dark(#2a55c9,#9db8ff);--sky:light-dark(#e3ecff,#18233d)}
+:root[data-palette=rose]{--pri:#f0607b;--pri-d:#cc4560;--pri-soft:light-dark(#fde7ec,#3d1e26);--pri-ink:light-dark(#c93f5b,#ff9fb1);--sky:light-dark(#ffe9ee,#331c22)}
+:root[data-palette=caramel]{--pri:#e08a2e;--pri-d:#b96d1c;--pri-soft:light-dark(#fcefdd,#3a2913);--pri-ink:light-dark(#a9610f,#ffc27a);--sky:light-dark(#fff0dc,#302314)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--paper)}
+body{margin:0;background:var(--paper);color:var(--ink);font:500 16px/1.55 var(--fb);overflow-x:clip;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+h1,h2,h3,.num,.btn,.dis{font-family:var(--fd);font-weight:400;letter-spacing:0}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+.view{display:none;padding:calc(14px + env(safe-area-inset-top)) 0 24px}.view.on{display:block}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:6px 2px 16px}
+.top h1{font-size:30px;line-height:1.15;margin:0}
+.top p{margin:0 0 2px;color:var(--mute);font-size:14px}
+.top .act{flex:none}
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px;box-shadow:0 3px 0 var(--line);padding:16px;margin-bottom:14px}
+.card h2{font-size:22px;margin:0;line-height:1.2}
+.ch{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.ch p{margin:0;color:var(--mute);font-size:14px}
+/* 버튼 */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 22px;border-radius:16px;border:0;background:var(--pri);color:#fff;font-size:19px;cursor:pointer;box-shadow:0 4px 0 var(--pri-d);transition:transform .08s,box-shadow .08s;text-decoration:none}
+.btn:active{transform:translateY(4px);box-shadow:0 0 0 var(--pri-d)}
+.btn.wide{width:100%}
+.btn.sub{background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:0 4px 0 var(--line)}
+.btn.sub:active{box-shadow:0 0 0 var(--line)}
+.btn.gold{background:var(--gold);color:#3b2a00;box-shadow:0 4px 0 var(--gold-d)}
+.btn.warn{background:var(--card);color:var(--red);border:2px solid var(--line);box-shadow:0 4px 0 var(--line)}
+.btn.sm{min-height:44px;font-size:16px;padding:0 16px;border-radius:14px}
+.btn svg{width:22px;height:22px;stroke:currentColor;stroke-width:2.8;fill:none;stroke-linecap:round}
+.ib{width:48px;height:48px;border-radius:16px;border:2px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;box-shadow:0 3px 0 var(--line);font-size:22px}
+.ib:active{transform:translateY(3px);box-shadow:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:0 14px;min-height:44px;font:500 15px var(--fb);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--pri-soft);border-color:var(--pri);color:var(--pri-ink)}
+.chip.dash{border-style:dashed;color:var(--mute)}
+:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+/* 홈 히어로 */
+.hero{position:relative;overflow:hidden;border-radius:26px;border:2px solid var(--line);box-shadow:0 3px 0 var(--line);background:linear-gradient(180deg,var(--sky) 0 62%,var(--card) 62%);margin-bottom:14px}
+.scene{position:relative;height:300px}
+.scene .ground{position:absolute;left:0;right:0;bottom:0;width:100%;height:110px}
+.buddy{position:absolute;left:50%;bottom:16px;width:220px;transform:translateX(-50%);animation:bob 3s ease-in-out infinite}
+.buddy svg{width:100%;height:auto;display:block;filter:drop-shadow(0 5px 4px rgba(43,30,20,.15))}
+@keyframes bob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-6px)}}
+.bubble{position:absolute;left:16px;top:16px;max-width:min(60%,280px);background:var(--card);border:2px solid var(--line);border-radius:18px;padding:10px 14px;font:400 17px/1.35 var(--fd);box-shadow:0 3px 0 var(--line)}
+.bubble::after{content:"";position:absolute;right:28px;bottom:-11px;width:18px;height:18px;background:var(--card);border-right:2px solid var(--line);border-bottom:2px solid var(--line);transform:rotate(45deg);border-bottom-right-radius:4px}
+.sw-horse{position:absolute;right:12px;bottom:12px;display:flex;gap:6px;z-index:2}
+.sw-horse button{width:44px;height:44px;border-radius:14px;border:2px solid var(--line);background:var(--card);padding:2px;cursor:pointer}
+.sw-horse button[aria-pressed=true]{border-color:var(--pri)}
+.sw-horse svg{width:100%;height:100%}
+.herobot{padding:4px 16px 18px;display:grid;gap:12px}
+.hname{display:flex;align-items:baseline;justify-content:center;gap:8px;text-align:center}
+.hname b{font:400 24px var(--fd)}.hname span{color:var(--mute);font-size:14px}
+/* 통계 */
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.stat{background:var(--card);border:2px solid var(--line);border-radius:20px;box-shadow:0 3px 0 var(--line);padding:12px 12px 10px;text-align:center}
+.stat .num{font-size:clamp(20px,5.8vw,26px);line-height:1.1;white-space:nowrap}
+.stat .num small{font-size:.6em;color:var(--mute);margin-left:1px}
+.stat>small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.ring{width:54px;height:54px;margin:0 auto 4px;display:block}
+.ico{width:54px;height:54px;margin:0 auto 4px;border-radius:50%;display:grid;place-items:center}
+.ico svg{width:30px;height:30px}
+/* 도감 */
+.pages{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.album{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.slot{position:relative;aspect-ratio:4/5;border-radius:16px;background:var(--paper);border:2px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px 2px 6px;font:inherit;color:inherit}
+.slot .no{position:absolute;left:7px;top:4px;font:400 13px var(--fd);color:var(--mute)}
+.slot svg{width:90%;max-width:80px;height:auto}
+.slot .dt{font-size:11px;color:var(--mute);line-height:1.2;white-space:nowrap}
+.slot.got{background:var(--card);box-shadow:0 3px 0 var(--line);cursor:pointer}
+.slot.got:active{transform:translateY(3px);box-shadow:none}
+.slot.empty{border-style:dashed;background:transparent}
+.slot.empty svg{opacity:.13;filter:grayscale(1)}
+.slot.next{border-color:var(--pri);background:var(--pri-soft);cursor:pointer;color:var(--pri-ink)}
+.slot.next svg{opacity:.25}
+.slot.next .dt{color:var(--pri-ink);font-weight:700}
+.slot.ten{border-color:var(--gold);background:var(--gold-soft);box-shadow:0 3px 0 var(--gold-d)}
+.slot .ros{position:absolute;right:4px;top:3px;width:20px;height:20px}
+.slot.new svg{animation:pop .7s ease-out}
+@keyframes pop{0%{transform:scale(.1) rotate(-30deg);opacity:0}60%{transform:scale(1.25) rotate(6deg);opacity:1}80%{transform:scale(.95)}100%{transform:none}}
+.prog{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:14px;color:var(--mute)}
+.prog .track{flex:1;height:14px;border-radius:7px;background:var(--line);overflow:hidden}
+.prog .track i{display:block;height:100%;background:var(--gold);border-radius:7px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.12)}
+.prog b{color:var(--ink);font:400 16px var(--fd);white-space:nowrap}
+/* 목록 줄 */
+.rows{display:grid}
+.rowi{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 4px;border-top:2px solid var(--line);background:none;border-left:0;border-right:0;border-bottom:0;color:inherit;font:inherit;text-align:left;cursor:pointer;width:100%}
+.rowi:first-child{border-top:0}
+.rowi svg{width:48px;height:auto}
+.rowi b{display:block;font:400 18px var(--fd)}
+.rowi span{display:block;color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rowi em{font-style:normal;font:400 16px var(--fd);color:var(--pri-ink);white-space:nowrap}
+.empty-note{color:var(--mute);text-align:center;padding:18px 8px;margin:0}
+/* 마구간 */
+.herd{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.hcard{background:var(--card);border:2px solid var(--line);border-radius:22px;box-shadow:0 3px 0 var(--line);padding:14px 10px 14px;text-align:center;cursor:pointer;font:inherit;color:var(--ink)}
+.hcard:active{transform:translateY(3px);box-shadow:none}
+.hcard .pic{width:108px;height:108px;margin:0 auto 8px;border-radius:50%;display:grid;place-items:center}
+.hcard .pic svg{width:86px;height:auto}
+.hcard b{display:block;font:400 21px var(--fd);line-height:1.15}
+.hcard small{color:var(--mute);font-size:13px}
+.hcard.add{border-style:dashed;box-shadow:none;background:transparent;color:var(--mute);display:grid;place-items:center;min-height:200px}
+.hcard.add span{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:var(--pri-soft);color:var(--pri-ink);font-size:34px;margin:0 auto 8px}
+/* 월별 */
+.mnav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.mnav h2{font-size:24px;margin:0}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.cal .dw{text-align:center;font-size:13px;color:var(--mute);padding:2px 0}
+.cal .dw:first-child{color:var(--red)}
+.day{min-height:58px;border-radius:14px;border:2px solid var(--line);background:var(--card);padding:3px;cursor:pointer;font:inherit;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:0}
+.day .dn{font-size:12px;align-self:flex-start;padding:0 4px;line-height:1.5}
+.day svg{width:32px;height:auto}
+.day .more{font-size:10px;color:var(--mute);line-height:1}
+.day.has{background:var(--pri-soft);border-color:var(--pri)}
+.day.today .dn{background:var(--pri);color:#fff;border-radius:7px}
+.day.sel{box-shadow:0 0 0 3px var(--gold)}
+.day.pad{visibility:hidden}
+.msum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.hrow{display:grid;grid-template-columns:36px 4.5em minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:14px;margin:8px 0}
+.hrow svg{width:36px;height:auto}.hrow .track{height:12px;border-radius:6px;background:var(--line);overflow:hidden}.hrow .track i{display:block;height:100%;border-radius:6px}
+.hrow span:last-child{text-align:right;white-space:nowrap;font-family:var(--fd)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.tools input{flex:1 1 200px}.tools select{flex:0 1 150px}
+.entry{border-top:2px solid var(--line);padding:14px 2px;display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px}
+.entry:first-child{border-top:0}
+.entry>svg{width:52px;height:auto}
+.etop{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline}
+.etop b{font:400 20px var(--fd)}
+.meta{color:var(--mute);font-size:13px;white-space:nowrap}
+.note{margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
+.note b{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:1px 6px;margin-right:6px;background:var(--paper);color:var(--mute)}
+.note.good b{background:var(--pri-soft);color:var(--pri-ink)}.note.fix b{background:light-dark(#ffe8e8,#3d1d1e);color:var(--red)}
+.acts{display:flex;gap:8px;margin-top:10px}
+.bar{display:flex;height:12px;border-radius:6px;overflow:hidden;margin:8px 0 6px;background:var(--line)}
+.bar span{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px}
+.legend span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.dot,.legend i{width:11px;height:11px;border-radius:4px;flex:none;display:inline-block}
+/* 폼 */
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+label,.lab{display:block;font-size:14px;font-weight:700;color:var(--mute);margin:16px 0 6px}
+input,textarea,select{width:100%;font:500 16px var(--fb);color:var(--ink);background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:10px 12px;min-height:48px}
+input:focus,textarea:focus,select:focus{border-color:var(--pri);outline:0;background:var(--card)}
+textarea{min-height:76px;resize:vertical}
+.pick{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scroll-snap-type:x proximity}
+.pick button{flex:none;display:flex;flex-direction:column;align-items:center;gap:2px;width:80px;padding:6px 4px 8px;border-radius:18px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:500 14px var(--fb);cursor:pointer;box-shadow:0 3px 0 var(--line);scroll-snap-align:start}
+.pick button svg{width:54px;height:auto}
+.pick button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.pick button[aria-pressed=true]{border-color:var(--pri);background:var(--pri-soft);box-shadow:0 3px 0 var(--pri)}
+.pick .addh{border-style:dashed;box-shadow:none;color:var(--mute);justify-content:center}
+.pick .addh b{font-size:28px;font-weight:400;line-height:1}
+.steps{display:grid;gap:8px;margin-top:10px;counter-reset:s}
+.step{display:grid;grid-template-columns:24px minmax(0,1fr) 76px 20px 40px;gap:8px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:3px 4px 3px 10px}
+.step::before{counter-increment:s;content:counter(s);font-family:var(--fd);color:var(--mute);font-size:18px}
+.step .gn{display:flex;align-items:center;gap:8px;font-weight:700}
+.step input{min-height:44px;padding:6px 8px;text-align:right;background:var(--card)}
+.step button{background:none;border:0;font-size:22px;color:var(--mute);cursor:pointer;min-height:44px}
+.sumrow{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-top:12px}
+.tot{display:flex;align-items:center;gap:8px}.tot input{width:84px;text-align:right}
+.stars{display:flex;gap:2px}
+.stars button{background:none;border:0;font-size:32px;line-height:1;width:48px;height:48px;cursor:pointer;color:var(--line);padding:0}
+.stars button.on{color:var(--gold)}
+/* 시트 */
+.ov{position:fixed;inset:0;background:rgba(10,20,18,.45);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.ov.open{display:flex}
+.sheet{background:var(--card);color:var(--ink);border-radius:26px 26px 0 0;width:100%;max-width:640px;max-height:92vh;overflow:auto;padding:10px 18px calc(18px + env(safe-area-inset-bottom));position:relative;animation:up .25s ease-out}
+.sheet::before{content:"";display:block;width:44px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 10px}
+.sheet.full{height:100%;max-height:100%;border-radius:0;padding-top:calc(10px + env(safe-area-inset-top))}
+.sheet.full::before{display:none}
+@keyframes up{from{transform:translateY(40px);opacity:.5}to{transform:none;opacity:1}}
+.x{position:absolute;right:10px;top:10px;background:var(--paper);border:0;border-radius:50%;font-size:24px;line-height:1;width:44px;height:44px;cursor:pointer;color:var(--mute)}
+.sheet h2{font-size:24px;margin:4px 0 8px}
+.foot{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom));margin:18px -18px calc(-18px - env(safe-area-inset-bottom));padding:12px 18px calc(14px + env(safe-area-inset-bottom));background:var(--card);border-top:2px solid var(--line);display:flex;gap:10px}
+.foot .btn{flex:1}
+.dhero{display:flex;gap:14px;align-items:center;margin:4px 0 6px}
+.dhero svg{width:96px;flex:none}
+.dhero b{font:400 26px var(--fd);display:block;line-height:1.15}
+.pstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.pstats div{background:var(--paper);border-radius:16px;padding:10px;text-align:center}
+.pstats .num{font-size:22px}.pstats small{display:block;color:var(--mute);font-size:12px}
+.maker{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.preview{background:var(--sky);border-radius:22px;padding:14px;text-align:center;position:sticky;top:-10px;z-index:2;border:2px solid var(--line)}
+.preview svg{width:200px;height:auto;max-width:100%}
+.preview .pn{font:400 22px var(--fd);min-height:28px}
+.sw{display:flex;flex-wrap:wrap;gap:10px}
+.sw button{width:44px;height:44px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 2px var(--line);cursor:pointer;padding:0}
+.sw button[aria-pressed=true]{box-shadow:0 0 0 3px var(--pri)}
+/* 설정 */
+.me{display:flex;gap:14px;align-items:center}
+.me .av{width:60px;height:60px;border-radius:50%;background:var(--pri-soft);display:grid;place-items:center;font:400 28px var(--fd);color:var(--pri-ink);flex:none}
+.me h2{margin:0}.me p{margin:0;color:var(--mute);font-size:14px}
+.pal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.pal button{border:2px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);font:500 13px var(--fb);padding:10px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:0 3px 0 var(--line)}
+.pal button i{width:34px;height:34px;border-radius:50%;box-shadow:0 3px 0 rgba(0,0,0,.15)}
+.pal button[aria-pressed=true]{border-color:var(--pri);box-shadow:0 3px 0 var(--pri)}
+.help{color:var(--mute);font-size:14px;margin:6px 0 0}
+.btnrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.install{display:flex;gap:12px;align-items:center;background:var(--gold-soft);border:2px solid var(--gold);border-radius:20px;padding:12px 14px;margin-bottom:14px}
+.install p{margin:0;flex:1;font-size:14px}.install b{font:400 17px var(--fd);display:block}
+/* 하단 탭 */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--card);border-top:2px solid var(--line);padding:6px max(8px,calc(50vw - 340px)) calc(6px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.tabbar a{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 2px;color:var(--mute);text-decoration:none;font:400 13px var(--fd);border-radius:14px;min-height:56px;justify-content:center;border:2px solid transparent}
+.tabbar svg{width:28px;height:28px}
+.tabbar svg .f{fill:currentColor;opacity:0}
+.tabbar a[aria-current=page]{color:var(--pri-ink);background:var(--pri-soft);border-color:var(--pri)}
+.tabbar a[aria-current=page] svg .f{opacity:.25}
+.toast{width:max-content;position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:16px;display:flex;gap:12px;align-items:center;z-index:30;max-width:92vw;font-weight:700;transition:opacity .2s,transform .2s}
+.toast:not(.show){opacity:0;transform:translate(-50%,16px);pointer-events:none}
+.toast button{background:none;border:0;color:var(--gold);font:inherit;cursor:pointer;min-height:36px}
+.fab{position:fixed;right:max(16px,calc(50vw - 344px));bottom:calc(84px + env(safe-area-inset-bottom));z-index:9}
+.fab[hidden],[hidden]{display:none!important}
+@media(min-width:700px){.herd{grid-template-columns:repeat(3,minmax(0,1fr))}.ov{align-items:center;padding:20px}.sheet{border-radius:26px;max-height:90vh}.sheet.full{height:auto;max-height:90vh;border-radius:26px}.maker{grid-template-columns:240px minmax(0,1fr);gap:20px}.preview{top:0}.scene{height:280px}.buddy{width:170px}}
+@media(max-width:380px){.album{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.slot .dt{font-size:10px}.stat .num{font-size:22px}.pal{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- 메인 -->
+<section class="view" id="v-home"><div class="wrap">
+  <div class="top"><div><p id="today"></p><h1 id="hello">승마 일지</h1></div></div>
+  <div class="install" id="installBox" hidden>
+    <div><b>앱으로 설치하기</b><p id="installTxt">홈 화면에 아이콘을 만들면 주소창 없이 앱처럼 열려요.</p></div>
+    <button type="button" class="btn gold sm" id="installBtn">설치</button>
+  </div>
+  <div class="hero" id="hero"></div>
+  <div class="stats" id="stats"></div>
+  <div class="card" id="albumCard">
+    <div class="ch"><h2 id="albumTitle">말 인형 도감</h2><p id="albumSub"></p></div>
+    <div class="pages" id="pages"></div>
+    <div class="album" id="album"></div>
+    <div class="prog" id="prog"></div>
+  </div>
+  <div class="card">
+    <div class="ch"><h2>최근 기록</h2><a href="#month" class="chip" style="display:inline-flex;align-items:center;text-decoration:none">월별로 보기</a></div>
+    <div class="rows" id="recent"></div>
+  </div>
+</div></section>
+
+<!-- 마구간 -->
+<section class="view" id="v-stable"><div class="wrap">
+  <div class="top"><div><p id="herdSub"></p><h1>마구간</h1></div><button type="button" class="btn sm" data-hnew><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>새 말</button></div>
+  <div class="herd" id="herd"></div>
+</div></section>
+
+<!-- 월별 -->
+<section class="view" id="v-month"><div class="wrap">
+  <div class="top"><div><p>달력으로 보는 기승 기록</p><h1>월별 기록</h1></div></div>
+  <div class="card">
+    <div class="mnav"><button type="button" class="ib" id="mprev" aria-label="지난달">‹</button><h2 id="mtitle"></h2><button type="button" class="ib" id="mnext" aria-label="다음 달">›</button></div>
+    <div class="cal" id="cal"></div>
+  </div>
+  <div class="msum" id="msum"></div>
+  <div class="card" id="mpanel"></div>
+  <div class="card">
+    <div class="ch"><h2>이 달 기록</h2></div>
+    <div class="tools">
+      <input id="q" type="search" placeholder="메모·교관·운동 검색" aria-label="검색">
+      <select id="fh2" aria-label="말별로 보기"><option value="">모든 말</option></select>
+    </div>
+    <div id="dayf"></div>
+    <div id="list"></div>
+  </div>
+</div></section>
+
+<!-- 설정 -->
+<section class="view" id="v-settings"><div class="wrap">
+  <div class="top"><div><p>내 정보와 기본값</p><h1>설정</h1></div></div>
+  <div class="card">
+    <div class="me"><div class="av" id="av">나</div><div><h2 id="mename">내 정보</h2><p id="mesub"></p></div></div>
+    <div class="row2">
+      <div><label for="p-nick">이름·닉네임</label><input id="p-nick" maxlength="20" placeholder="예: 홍길동"></div>
+      <div><label for="p-since">승마 시작한 날</label><input id="p-since" type="date"></div>
+    </div>
+    <div class="row2">
+      <div><label for="p-gym">다니는 승마장</label><input id="p-gym" maxlength="30" placeholder="예: 한강 승마클럽"></div>
+      <div><label for="p-level">현재 단계</label><input id="p-level" maxlength="20" placeholder="예: 구보 연습 중"></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>앱 색깔</h2><p class="help">누르면 바로 바뀌어요.</p>
+    <div class="pal" id="pal" style="margin-top:12px"></div>
+  </div>
+  <div class="card">
+    <h2>기록 기본값</h2><p class="help">새 기록을 쓸 때 미리 채워져요.</p>
+    <div class="row2">
+      <div><label for="p-coach">자주 타는 교관</label><input id="p-coach" maxlength="20" placeholder="예: 김코치"></div>
+      <div><label for="p-time">보통 시작 시각</label><input id="p-time" type="time" step="300"></div>
+    </div>
+    <label for="p-goal">한 달 목표 횟수</label>
+    <div class="tot"><input id="p-goal" type="number" min="0" max="60" inputmode="numeric" placeholder="8" style="width:110px"><span>회</span></div>
+    <span class="lab">기본 운동 구성</span>
+    <div id="p-steps"></div>
+    <div class="btnrow"><button type="button" class="chip" id="p-steps-last">최근 기록 구성으로 정하기</button><button type="button" class="chip" id="p-steps-clear">비우기</button></div>
+    <div class="btnrow"><button type="button" class="btn" id="p-save">설정 저장</button></div>
+  </div>
+  <div class="card">
+    <h2>내 데이터</h2>
+    <p class="help">기록은 이 폰에만 저장돼요. 폰을 바꾸거나 앱을 지우기 전에 백업 파일을 저장해 두세요.</p>
+    <p class="help" id="dcount"></p>
+    <div class="btnrow">
+      <button type="button" class="btn sm" id="bkSave">백업 파일 저장</button>
+      <button type="button" class="btn sub sm" id="bkLoad">백업 파일 불러오기</button>
+      <input type="file" id="bkFile" accept="application/json,.json" hidden>
+    </div>
+    <details style="margin-top:14px">
+      <summary style="cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center">예전 승마 일지(Claude)에서 옮기기</summary>
+      <p class="help">예전 앱의 설정 → 내 데이터 → "백업용으로 복사"를 누른 뒤, 아래 칸에 붙여 넣고 불러오기를 누르세요.</p>
+      <textarea id="pasteIn" placeholder="여기에 붙여 넣기" aria-label="예전 백업 붙여 넣기" style="margin-top:8px;font-size:13px"></textarea>
+      <div class="btnrow"><button type="button" class="btn sub sm" id="pasteGo">불러오기</button></div>
+    </details>
+  </div>
+</div></section>
+
+<button type="button" class="btn fab" id="fab" data-newride hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>기록하기</button>
+
+<nav class="tabbar" aria-label="화면 이동">
+  <a href="#stable" data-tab="stable"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="f" d="M5 9 12 4l7 5v11H5z"/><path d="M3 10 12 4l9 6"/><path d="M5 9v11h14V9"/><path d="M9 20v-6h6v6"/></svg>마구간</a>
+  <a href="#month" data-tab="month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="f" x="3" y="5" width="18" height="16" rx="3"/><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>월별 기록</a>
+  <a href="#home" data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="f" d="M6 12c0-3 3-4 6-4h3l2-3 2 2-1 3v2c0 1-1 2-2 2H7c-1 0-1-1-1-2z"/><path d="M3 19c5 3 13 3 18 0"/><path d="M7 19l1-5M16 19l-1-5"/><path d="M6 12c0-3 3-4 6-4h3l2-3 2 2-1 3v2c0 1-1 2-2 2H7c-1 0-1-1-1-2z"/></svg>메인</a>
+  <a href="#settings" data-tab="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle class="f" cx="12" cy="8" r="4"/><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>설정</a>
+</nav>
+
+<!-- 기록 쓰기 -->
+<div class="ov" id="fv" aria-hidden="true"><div class="sheet full" role="dialog" aria-modal="true" aria-labelledby="fh">
+  <button type="button" class="x" data-close aria-label="닫기">×</button>
+  <h2 id="fh">오늘의 기승 기록</h2>
+  <form id="f" autocomplete="off">
+    <span class="lab" style="margin-top:6px">탄 말</span>
+    <div class="pick" id="pick"></div>
+    <div class="row2">
+      <div><label for="d">날짜</label><input id="d" type="date" required></div>
+      <div><label for="t">시작 시각</label><input id="t" type="time" step="300"></div>
+    </div>
+    <label for="c">교관·코치</label><input id="c" list="coaches" placeholder="선택">
+    <datalist id="coaches"></datalist>
+    <span class="lab">운동 구성 <span style="font-weight:500">— 한 순서대로 누르세요</span></span>
+    <div class="chips" id="gaits"></div>
+    <div class="steps" id="steps"></div>
+    <div class="sumrow">
+      <button type="button" class="chip" id="last" hidden>지난번 구성 불러오기</button>
+      <div class="tot" style="margin-left:auto"><label for="m" style="margin:0">총 기승 시간</label><input id="m" type="number" min="0" step="5" inputmode="numeric" placeholder="45"><span>분</span></div>
+    </div>
+    <span class="lab">오늘 컨디션</span>
+    <div class="stars" id="stars"></div>
+    <label for="g">잘된 점</label><textarea id="g" placeholder="예: 경속보 리듬이 일정했다"></textarea>
+    <label for="x">고칠 점</label><textarea id="x" placeholder="예: 구보 발진 때 상체가 앞으로 쏠림"></textarea>
+    <label for="n">기타 메모</label><textarea id="n" placeholder="말 상태, 날씨, 장비 등"></textarea>
+    <div class="foot">
+      <button class="btn sub" type="button" data-close>취소</button>
+      <button class="btn" type="submit" id="save">기록 저장</button>
+    </div>
+  </form>
+</div></div>
+
+<!-- 기록 보기 -->
+<div class="ov" id="ov" aria-hidden="true"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dh" id="sheet"></div></div>
+<!-- 말 프로필 -->
+<div class="ov" id="hp" aria-hidden="true"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="hph" id="hpSheet"></div></div>
+
+<!-- 말 꾸미기 -->
+<div class="ov" id="hv" aria-hidden="true"><div class="sheet full" role="dialog" aria-modal="true" aria-labelledby="mh">
+  <button type="button" class="x" data-close aria-label="닫기">×</button>
+  <h2 id="mh">말 꾸미기</h2>
+  <div class="maker">
+    <div><div class="preview"><div id="pv"></div><div class="pn" id="pvn"></div>
+      <button type="button" class="chip" id="rand">아무렇게나 꾸미기</button></div></div>
+    <div>
+      <label for="hn" style="margin-top:4px">이름</label><input id="hn" maxlength="20" placeholder="예: 바람이">
+      <span class="lab">털색</span><div class="sw" id="o-coat"></div>
+      <span class="lab">갈기색</span><div class="sw" id="o-mane"></div>
+      <span class="lab">얼굴 무늬</span><div class="chips" id="o-mark"></div>
+      <span class="lab">흰 양말</span><div class="chips" id="o-socks"></div>
+      <span class="lab">프로필 배경색</span><div class="sw" id="o-accent"></div>
+      <div class="row2"><div><label for="ha">나이</label><div class="tot"><input id="ha" type="number" min="0" max="40" inputmode="numeric" placeholder="7" style="width:100%"><span>살</span></div></div>
+      <div><span class="lab">성별</span><div class="chips" id="o-sex"></div></div></div>
+      <label for="hm">메모</label><input id="hm" maxlength="60" placeholder="예: 겁이 조금 많음, 왼쪽 구보 잘 나옴">
+      <div class="btnrow"><button type="button" class="btn warn sm" id="hdel" hidden>이 말 삭제</button></div>
+    </div>
+  </div>
+  <div class="foot">
+    <button type="button" class="btn sub" data-close>취소</button>
+    <button type="button" class="btn" id="hsave">저장</button>
+  </div>
+</div></div>
+
+<div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="undo" type="button" hidden>되돌리기</button></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LS="riding-memo-v1",LSH="riding-memo-horses-v1",LSP="riding-memo-profile-v1",LSC="riding-memo-palette";
+
+/* ---------- 말 꾸미기 옵션 ---------- */
+const COATS={"갈색":["#9a5d39"],"밤색":["#d48242"],"흑마":["#323034"],"백마":["#e4dfd3"],"회색":["#9b9fa1"],"황금색":["#d9b56e"],"크림":["#e7cda5"],"얼룩":["#e0d8cb"]};
+const MANES={"검정":"#302b2c","진갈색":"#77523d","금발":"#dac08e","흰색":"#e5dfd3","붉은색":"#a34b35","회색":"#908c88"};
+const FORES={short:"짧게",long:"길게",braid:"땋기"};
+const MARKS={none:"없음",star:"별",stripe:"가는 줄",blaze:"넓은 줄",snip:"코끝"};
+const EYES={round:"동글",sparkle:"반짝",sleepy:"졸린",angry:"화난"};
+const SEXES={"여":"여 (암말)","남":"남 (수말)","거":"거 (거세마)"};
+const profile=h=>[/^\d+$/.test(String(h.age??""))?h.age+"살":"",SEXES[h.sex]?h.sex:""].filter(Boolean).join(" · ");
+const ACCS={none:"없음",bow:"리본",flower:"꽃",bridle:"굴레"};
+const ACCENTS=["#3b6ef0","#f0607b","#1db394","#ffb020","#ff8a3d","#ec6fa5"];
+function hash(s){let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)}
+function pickK(o,n){const k=Object.keys(o);return k[n%k.length]}
+function defaultLook(seed){const h=hash(seed);return{coat:pickK(COATS,h),mane:pickK(MANES,h>>3),fore:"short",mark:pickK(MARKS,h>>7),socks:pickK(SOCKS,h>>9),eye:"round",acc:"none",accent:ACCENTS[(h>>13)%ACCENTS.length]}}
+const coatOf=h=>COATS[h.coat]||COATS["갈색"];
+const maneOf=h=>MANES[h.mane]||"#2a1d18";
+const safeC=c=>/^#[0-9a-f]{6}$/i.test(c||"")?c:"#1d4ed8";
+
+// Photographic plush character: the SVG is only a viewport for stacked
+// transparent WebP texture assets. No animal shapes are drawn with vectors.
+const SOCKS={none:"없음",front:"앞다리",rear:"뒷다리",all:"네 다리"};
+const layerIndex=(obj,key)=>Math.max(0,Object.keys(obj).indexOf(key));
+function plushLayers(h){
+  const paths=["base","coat"+layerIndex(COATS,h.coat),"mane"+layerIndex(MANES,h.mane)];
+  if(["star","stripe","blaze","snip"].includes(h.mark))paths.push(h.mark);
+  if(h.socks==="front"||h.socks==="all")paths.push("socks-front");
+  if(h.socks==="rear"||h.socks==="all")paths.push("socks-rear");
+  return paths.map(a=>`<image href="./assets/${a}.webp" width="510" height="512" x="0" y="0"/>`).join("");
+}
+function face(h){
+  return `<svg class="face plush" viewBox="0 0 300 255" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${plushLayers(h)}</svg>`;
+}
+function pony(h){
+  return `<svg class="pony plush" viewBox="0 0 510 512" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${plushLayers(h)}</svg>`;
+}
+
+/* ---------- 운동 ---------- */
+const GC={"평보":"#8ec5ff","속보":"#ffd15c","경속보":"#ffa94d","좌속보":"#f7884a","구보":"#ff6b81","장애물":"#4d9fff","마장마술":"#2ec4b6","외승":"#58c27d","지상운동":"#a3a9b5","마무리":"#d8cfc4"};
+const GAITS=Object.keys(GC),gc=g=>GC[g]||"#a89a8c";
+const stepsOf=r=>Array.isArray(r.steps)?r.steps:(r.gaits||[]).map(g=>({g,min:""}));
+const sumOf=a=>a.reduce((s,x)=>s+(+x.min||0),0);
+function timeFmt(t){if(!/^\d\d:\d\d$/.test(t||""))return"";let[h,m]=t.split(":").map(Number);const ap=h<12?"오전":"오후";h=h%12||12;return `${ap} ${h}시${m?" "+m+"분":""}~`}
+const whenText=r=>[timeFmt(r.time),r.minutes?r.minutes+"분 기승":""].filter(Boolean).join(" ");
+function compo(r){
+  const a=stepsOf(r);if(!a.length)return"";const tot=sumOf(a);
+  const bar=tot?`<div class="bar" aria-hidden="true">${a.filter(x=>+x.min).map(x=>`<span style="width:${(+x.min/tot*100).toFixed(2)}%;background:${gc(x.g)}"></span>`).join("")}</div>`:"";
+  return bar+`<div class="legend">${a.map(x=>`<span><i style="background:${gc(x.g)}"></i>${esc(x.g)}${+x.min?" "+esc(x.min)+"분":""}</span>`).join("")}</div>`;
+}
+
+
+
+/* ---------- 상태 ---------- */
+let rides=[],horses=[],prof={kind:"profile",id:"profile"},editId=null,rating=0,steps=[],mTouched=false,selHorse=null,
+ lastDel=null,tTimer,newId=null,openId=null,draft=null,draftId=null,mY,mM,selDay=null,pSteps=[],albumPage=null,showAllG=false,buddyId=null,openHorse=null;
+const today=()=>{const t=new Date();t.setMinutes(t.getMinutes()-t.getTimezoneOffset());return t.toISOString().slice(0,10)};
+{const t=today();mY=+t.slice(0,4);mM=+t.slice(5,7)}
+const horseOf=r=>horses.find(h=>h.id===r.horseId)||Object.assign({id:"",name:r.horse||"?"},defaultLook(r.horse||"?"));
+const byNew=(a,b)=>(b.date||"").localeCompare(a.date||"")||(b.created||0)-(a.created||0);
+const byOld=(a,b)=>-byNew(a,b);
+const W="일월화수목금토";
+const minFmt=m=>{const h=Math.floor(m/60),mm=m%60;return h?h+"시간"+(mm?" "+mm+"분":""):mm+"분"};
+const minHtml=m=>{const h=Math.floor(m/60),mm=m%60;return h?`${h}<small>시간</small>${mm?" "+mm+"<small>분</small>":""}`:`${mm}<small>분</small>`};
+const jo=(w,a,b)=>{const c=String(w).charCodeAt(String(w).length-1);return w+((c>=0xac00&&c<=0xd7a3&&(c-0xac00)%28)?a:b)};
+const daysBetween=(a,b)=>Math.round((new Date(b+"T00:00")-new Date(a+"T00:00"))/864e5);
+const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function lsLoad(k,d){try{const v=JSON.parse(localStorage.getItem(k)||"null");return v??d}catch(e){return d}}
+function persist(){try{localStorage.setItem(LS,JSON.stringify(rides));localStorage.setItem(LSH,JSON.stringify(horses));localStorage.setItem(LSP,JSON.stringify(prof))}catch(e){toast("저장 공간이 부족해요 — 백업 파일을 저장해 주세요")}}
+function saveDoc(o){
+  if(o.kind==="profile")prof=o;else{const arr=o.kind==="horse"?horses:rides,i=arr.findIndex(x=>x.id===o.id);if(i>=0)arr[i]=o;else arr.push(o)}
+  persist();drawAll();
+}
+function removeDoc(o){
+  if(o.kind==="horse")horses=horses.filter(x=>x.id!==o.id);else rides=rides.filter(x=>x.id!==o.id);
+  persist();drawAll();
+}
+function migrate(){
+  let ch=false;
+  for(const r of rides){
+    if(!r.kind){r.kind="ride";ch=true}
+    if(r.horseId&&horses.some(h=>h.id===r.horseId))continue;
+    let h=horses.find(x=>x.name===r.horse);
+    if(!h&&r.horse){h=Object.assign({kind:"horse",id:uid("h"),name:r.horse,memo:"",created:Date.now()},defaultLook(r.horse));horses.push(h);ch=true}
+    if(h&&r.horseId!==h.id){r.horseId=h.id;ch=true}
+  }
+  if(ch)persist();
+}
+
+/* ---------- 색깔 ---------- */
+const PALS={mint:"#1db394",blue:"#3b6ef0",rose:"#f0607b",caramel:"#e08a2e"},PALN={mint:"민트",blue:"블루",rose:"로즈",caramel:"캐러멜"};
+function applyPal(k){if(!PALS[k])k="mint";document.documentElement.dataset.palette=k;try{localStorage.setItem(LSC,k)}catch(e){}
+  document.querySelector('meta[name=theme-color]').content=PALS[k];
+  $("#pal").innerHTML=Object.keys(PALS).map(p=>`<button type="button" data-pal="${p}" aria-pressed="${p===k}"><i style="background:${PALS[p]}"></i>${PALN[p]}</button>`).join("")}
+
+/* ---------- 탭 ---------- */
+const TABS=["home","stable","month","settings"];
+function route(){
+  let t=location.hash.slice(1);if(!TABS.includes(t))t="home";
+  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+t));
+  document.querySelectorAll(".tabbar a").forEach(a=>{if(a.dataset.tab===t)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  $("#fab").hidden=t!=="month"||!horses.length;window.scrollTo(0,0);
+}
+
+/* ---------- 메인 ---------- */
+function buddy(){
+  if(buddyId&&horses.some(h=>h.id===buddyId))return horses.find(h=>h.id===buddyId);
+  const last=rides.slice().sort(byNew)[0];
+  return (last&&horses.find(h=>h.id===last.horseId))||horses[0]||null;
+}
+const GROUND=`<svg class="ground" viewBox="0 0 400 110" preserveAspectRatio="none" aria-hidden="true">
+ <path d="M0 40 Q200 22 400 40 V110 H0Z" style="fill:var(--sand)"/>
+ <g style="stroke:var(--fence)" stroke-width="5" stroke-linecap="round"><path d="M8 34V6M70 30V2M330 30V2M392 34V6"/><path d="M8 12 Q39 4 70 8M8 24 Q39 16 70 20M330 8 Q361 4 392 12M330 20 Q361 16 392 24"/></g>
+ <g style="fill:var(--grass)"><circle cx="110" cy="44" r="3"/><circle cx="290" cy="46" r="3"/><circle cx="160" cy="70" r="2.5"/><circle cx="250" cy="76" r="2.5"/></g></svg>`;
+function bubbleText(h){
+  const rs=rides.filter(r=>r.horseId===h.id).sort(byNew);
+  if(!rs.length)return `${jo(h.name,"이랑","랑")} 첫 기승을 기록해 볼까요?`;
+  const d=daysBetween(rs[0].date||today(),today());
+  if(d<=0)return "오늘도 수고했어요!";
+  if(d===1)return "어제 재미있었죠?";
+  return `${d}일 만이에요. 보고 싶었어요!`;
+}
+function drawHero(){
+  const dt=new Date(),nick=(prof.nick||"").trim();
+  $("#today").textContent=`${dt.getMonth()+1}월 ${dt.getDate()}일 ${W[dt.getDay()]}요일`;
+  $("#hello").textContent=nick?`안녕하세요, ${nick}님`:"승마 일지";
+  const h=buddy();
+  if(!h){
+    const sample={coat:"밤색",mane:"진갈색",mark:"blaze",socks:"all",accent:"#1db394"};
+    $("#hero").innerHTML=`<div class="scene">${GROUND}<div class="bubble">반가워요! 내 말을 먼저 만들어 볼까요?</div><div class="buddy">${pony(sample)}</div></div>
+      <div class="herobot"><div class="hname"><b>첫 말을 만들어 주세요</b></div><button type="button" class="btn wide" data-hnew>첫 말 만들기</button></div>`;
+    return;
+  }
+  const n=rides.filter(r=>r.horseId===h.id).length;
+  const others=horses.length>1?`<div class="sw-horse">${horses.slice(0,4).map(x=>`<button type="button" data-buddy="${esc(x.id)}" aria-pressed="${x.id===h.id}" aria-label="${esc(x.name)} 보기">${face(x)}</button>`).join("")}</div>`:"";
+  $("#hero").innerHTML=`<div class="scene">${GROUND}<div class="bubble">${esc(bubbleText(h))}</div>${others}<div class="buddy" data-hprof="${esc(h.id)}" role="button" tabindex="0" aria-label="${esc(h.name)} 프로필">${pony(h)}</div></div>
+    <div class="herobot"><div class="hname"><b>${esc(h.name)}</b><span>${esc([profile(h),n?`함께 ${n}번 탔어요`:""].filter(Boolean).join(" · "))}</span></div>
+    <button type="button" class="btn wide" data-newride="${esc(h.id)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>오늘 기승 기록하기</button></div>`;
+}
+function ring(p){const r=22,c=2*Math.PI*r;return `<svg class="ring" viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="${r}" fill="none" stroke="var(--line)" stroke-width="7"/><circle cx="27" cy="27" r="${r}" fill="none" stroke="var(--pri)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(c*Math.min(1,p)).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 27 27)"/></svg>`}
+function drawStats(){
+  const mins=rides.reduce((a,r)=>a+(+r.minutes||0),0),ym=today().slice(0,7);
+  const month=rides.filter(r=>(r.date||"").startsWith(ym)).length,goal=+prof.goal||0;
+  const clock=`<div class="ico" style="background:var(--gold-soft)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--gold-d)" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>`;
+  const star=`<div class="ico" style="background:var(--pri-soft)"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z" fill="var(--pri)"/></svg></div>`;
+  $("#stats").innerHTML=`<div class="stat">${goal?ring(month/goal):`<div class="ico" style="background:var(--pri-soft)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--pri)" stroke-width="2.4" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div>`}<div class="num">${month}<small>${goal?"/"+goal:"회"}</small></div><small>이번 달</small></div>
+    <div class="stat">${clock}<div class="num">${minHtml(mins)}</div><small>누적 시간</small></div>
+    <div class="stat">${star}<div class="num">${rides.length}<small>마리</small></div><small>모은 말 인형</small></div>`;
+}
+const ROS=`<svg class="ros" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 13 5 23l4-2 3 3 1-10M16 13l3 10-4-2-3 3-1-10" fill="#f0607b"/><circle cx="12" cy="9" r="8" fill="#ffb020"/><circle cx="12" cy="9" r="4.5" fill="#ffe08a"/></svg>`;
+function drawAlbum(){
+  const arr=rides.slice().sort(byOld),ghost=pony({coat:"회색",mane:"회색",accent:"#9a8f84"});
+  $("#albumCard").hidden=!horses.length;
+  const pagesN=Math.floor(arr.length/10)+1;
+  if(albumPage==null||albumPage>=pagesN||newId)albumPage=pagesN-1;
+  $("#albumSub").textContent=`${arr.length}마리 모았어요`;
+  $("#pages").innerHTML=pagesN>1?Array.from({length:pagesN},(_,p)=>`<button type="button" class="chip" data-page="${p}" aria-pressed="${p===albumPage}">${p*10+1}~${p*10+10}</button>`).join(""):"";
+  const start=albumPage*10;let html="";
+  for(let i=start;i<start+10;i++){
+    const r=arr[i];
+    if(r){const h=horseOf(r),d=(r.date||"").slice(5).replace("-",".");const ten=(i+1)%10===0;
+      html+=`<button type="button" class="slot got${ten?" ten":""}${r.id===newId?" new":""}" data-open="${esc(r.id)}" aria-label="${i+1}번째 말 인형, ${esc(r.date)} ${esc(h.name)}"><span class="no">${i+1}</span>${ten?ROS:""}${pony(h)}<span class="dt">${esc(d)}</span></button>`}
+    else if(i===arr.length)html+=`<button type="button" class="slot empty next" data-newride aria-label="${i+1}번째 말 인형 기록하기"><span class="no">${i+1}</span>${ghost}<span class="dt">+ 기록</span></button>`;
+    else html+=`<div class="slot empty" aria-hidden="true"><span class="no">${i+1}</span>${ghost}</div>`;
+  }
+  $("#album").innerHTML=html;
+  const goalN=Math.ceil((arr.length+1)/10)*10,got=arr.length-(goalN-10);
+  $("#prog").innerHTML=`<span class="track"><i style="width:${got*10}%"></i></span><b>${goalN}번째 리본까지 ${goalN-arr.length}마리</b>`;
+  newId=null;
+}
+function rowHtml(r){const h=horseOf(r),dt=new Date((r.date||today())+"T00:00");
+  return `<button type="button" class="rowi" data-open="${esc(r.id)}">${face(h)}<div><b>${esc(h.name)}</b><span>${dt.getMonth()+1}월 ${dt.getDate()}일 (${W[dt.getDay()]})${r.time?" · "+esc(timeFmt(r.time)):""}${stepsOf(r).length?" · "+esc(stepsOf(r).map(x=>x.g).join("·")):""}</span></div><em>${r.minutes?esc(r.minutes)+"분":""}</em></button>`}
+function drawRecent(){
+  const arr=rides.slice().sort(byNew).slice(0,3);
+  $("#recent").innerHTML=arr.length?arr.map(rowHtml).join(""):`<p class="empty-note">아직 기록이 없어요.</p>`;
+}
+/* ---------- 마구간 ---------- */
+function drawHerd(){
+  $("#herdSub").textContent=`내 말 ${horses.length}마리`;
+  $("#herd").innerHTML=horses.slice().sort((a,b)=>(a.created||0)-(b.created||0)).map(h=>{
+    const n=rides.filter(r=>r.horseId===h.id).length;
+    return `<button type="button" class="hcard" data-hprof="${esc(h.id)}"><div class="pic" style="background:color-mix(in srgb,${safeC(h.accent)} 16%,var(--card))">${face(h)}</div><b>${esc(h.name)}</b><small>${esc([profile(h),n?n+"번 탔어요":"아직 안 탔어요"].filter(Boolean).join(" · "))}</small></button>`}).join("")
+    +`<button type="button" class="hcard add" data-hnew><div><span>+</span>새 말 만들기</div></button>`;
+}
+function openHorseProfile(id){
+  const h=horses.find(x=>x.id===id);if(!h)return;openHorse=id;
+  const rs=rides.filter(r=>r.horseId===id).sort(byNew),mins=rs.reduce((a,r)=>a+(+r.minutes||0),0);
+  const gt={};rs.forEach(r=>stepsOf(r).forEach(x=>{if(+x.min)gt[x.g]=(gt[x.g]||0)+(+x.min)}));
+  const all={steps:Object.entries(gt).sort((a,b)=>GAITS.indexOf(a[0])-GAITS.indexOf(b[0])).map(([g,min])=>({g,min}))};
+  $("#hpSheet").innerHTML=`<button type="button" class="x" data-close aria-label="닫기">×</button>
+    <div class="dhero">${face(h)}<div><b id="hph">${esc(h.name)}</b><span class="meta">${esc(profile(h)||"나이·성별 미입력")}</span>${h.memo?`<p class="note" style="margin-top:4px">${esc(h.memo)}</p>`:""}</div></div>
+    <div class="pstats"><div><div class="num">${rs.length}회</div><small>함께 탄 횟수</small></div><div><div class="num">${esc(minFmt(mins))}</div><small>함께 탄 시간</small></div><div><div class="num">${rs[0]?esc(rs[0].date.slice(5).replace("-",".")):"-"}</div><small>마지막</small></div></div>
+    ${all.steps.length?`<span class="lab" style="margin-top:4px">함께 한 운동</span>${compo(all)}`:""}
+    ${rs.length?`<span class="lab">최근 기록</span><div class="rows">${rs.slice(0,3).map(rowHtml).join("")}</div>`:""}
+    <div class="foot"><button type="button" class="btn sub" data-hedit="${esc(h.id)}">꾸미기</button><button type="button" class="btn" data-newride="${esc(h.id)}">이 말로 기록</button></div>`;
+  openOv("#hp");
+}
+/* ---------- 월별 ---------- */
+function monthRides(){const p=`${mY}-${String(mM).padStart(2,"0")}`;return rides.filter(r=>(r.date||"").startsWith(p))}
+function drawMonth(){
+  $("#mtitle").textContent=`${mY}년 ${mM}월`;
+  const mr=monthRides(),first=new Date(mY,mM-1,1).getDay(),days=new Date(mY,mM,0).getDate(),td=today();
+  let cells=W.split("").map(w=>`<div class="dw">${w}</div>`).join("")+Array(first).fill(`<div class="day pad"></div>`).join("");
+  for(let d=1;d<=days;d++){
+    const ds=`${mY}-${String(mM).padStart(2,"0")}-${String(d).padStart(2,"0")}`,rs=mr.filter(r=>r.date===ds).sort(byOld);
+    cells+=`<button type="button" class="day${rs.length?" has":""}${ds===td?" today":""}${ds===selDay?" sel":""}" data-day="${ds}" aria-label="${mM}월 ${d}일${rs.length?" 기록 "+rs.length+"개":""}"><span class="dn">${d}</span>${rs.slice(0,1).map(r=>pony(horseOf(r))).join("")}${rs.length>1?`<span class="more">+${rs.length-1}</span>`:""}</button>`;
+  }
+  $("#cal").innerHTML=cells;
+  const mins=mr.reduce((a,r)=>a+(+r.minutes||0),0),dset=new Set(mr.map(r=>r.date)).size;
+  $("#msum").innerHTML=`<div class="stat"><div class="num">${mr.length}<small>회</small></div><small>탄 횟수</small></div><div class="stat"><div class="num">${minHtml(mins)}</div><small>탄 시간</small></div><div class="stat"><div class="num">${dset}<small>일</small></div><small>마장 간 날</small></div>`;
+  const byH={};mr.forEach(r=>{const k=r.horseId||r.horse;byH[k]=(byH[k]||0)+1});
+  const max=Math.max(1,...Object.values(byH));
+  const hrows=Object.entries(byH).sort((a,b)=>b[1]-a[1]).map(([k,n])=>{const h=horses.find(x=>x.id===k)||horseOf({horse:k});
+    return `<div class="hrow">${face(h)}<span>${esc(h.name)}</span><span class="track"><i style="width:${n/max*100}%;background:${safeC(h.accent)}"></i></span><span>${n}회</span></div>`}).join("");
+  const gt={};mr.forEach(r=>stepsOf(r).forEach(x=>{if(+x.min)gt[x.g]=(gt[x.g]||0)+(+x.min)}));
+  const all={steps:Object.entries(gt).sort((a,b)=>GAITS.indexOf(a[0])-GAITS.indexOf(b[0])).map(([g,min])=>({g,min}))};
+  $("#mpanel").innerHTML=mr.length?`<div class="ch" style="margin-bottom:4px"><h2>이 달에 탄 말</h2></div>${hrows}${all.steps.length?`<div class="ch" style="margin:16px 0 0"><h2>운동 시간</h2></div>${compo(all)}`:""}`:`<p class="empty-note">이 달에는 기록이 없어요.<br>달력의 날짜를 누르면 그날 기록을 쓸 수 있어요.</p>`;
+  drawList();
+}
+function drawFilters(){
+  const cs=[...new Set(rides.map(r=>r.coach).filter(Boolean).concat(prof.coach?[prof.coach]:[]))].sort();
+  $("#coaches").innerHTML=cs.map(c=>`<option value="${esc(c)}">`).join("");
+  const cur=$("#fh2").value;
+  $("#fh2").innerHTML=`<option value="">모든 말</option>`+horses.map(h=>`<option value="${esc(h.id)}">${esc(h.name)}</option>`).join("");
+  $("#fh2").value=horses.some(h=>h.id===cur)?cur:"";
+}
+function entryHtml(r){const h=horseOf(r),dt=new Date((r.date||today())+"T00:00");
+  return `<article class="entry">${face(h)}<div>
+    <div class="etop"><b>${esc(h.name)}</b><span class="meta">${dt.getMonth()+1}월 ${dt.getDate()}일 (${W[dt.getDay()]})</span>${whenText(r)?`<span class="meta">${esc(whenText(r))}</span>`:""}${r.coach?`<span class="meta">교관 ${esc(r.coach)}</span>`:""}${r.rating?`<span class="meta" style="color:var(--gold-d)" aria-label="컨디션 ${esc(r.rating)}점">${"★".repeat(+r.rating)}</span>`:""}</div>
+    ${compo(r)}
+    ${r.good?`<p class="note good"><b>잘된 점</b>${esc(r.good)}</p>`:""}${r.fix?`<p class="note fix"><b>고칠 점</b>${esc(r.fix)}</p>`:""}${r.note?`<p class="note"><b>메모</b>${esc(r.note)}</p>`:""}
+    <div class="acts"><button type="button" class="chip" data-edit="${esc(r.id)}">고치기</button><button type="button" class="chip" data-del="${esc(r.id)}">삭제</button></div>
+  </div></article>`}
+function drawList(){
+  const q=$("#q").value.trim().toLowerCase(),hf=$("#fh2").value;
+  $("#dayf").innerHTML=selDay?`<div style="margin-bottom:8px"><button type="button" class="chip" aria-pressed="true" id="clearday">${+selDay.slice(5,7)}월 ${+selDay.slice(8)}일만 보는 중 ×</button></div>`:"";
+  const arr=monthRides().filter(r=>(!selDay||r.date===selDay)&&(!hf||r.horseId===hf)&&(!q||[horseOf(r).name,r.coach,r.good,r.fix,r.note,stepsOf(r).map(x=>x.g).join(" ")].join(" ").toLowerCase().includes(q))).sort(byNew);
+  $("#list").innerHTML=arr.length?arr.map(entryHtml).join(""):`<p class="empty-note">${monthRides().length?"조건에 맞는 기록이 없어요.":"이 달 기록이 없어요."}</p>`;
+}
+/* ---------- 설정 ---------- */
+function fillProfile(){
+  $("#p-nick").value=prof.nick||"";$("#p-since").value=prof.since||"";$("#p-gym").value=prof.gym||"";$("#p-level").value=prof.level||"";
+  $("#p-coach").value=prof.coach||"";$("#p-time").value=prof.time||"";$("#p-goal").value=prof.goal||"";
+  pSteps=Array.isArray(prof.steps)?prof.steps.map(x=>({g:x.g,min:x.min})):[];drawPSteps();
+}
+function drawPSteps(){$("#p-steps").innerHTML=pSteps.length?compo({steps:pSteps}):`<p class="help" style="margin:0">아직 정하지 않았어요.</p>`}
+function drawMe(){
+  const nick=(prof.nick||"").trim();$("#av").textContent=nick?nick[0]:"나";$("#mename").textContent=nick?nick+"님":"내 정보";
+  const sub=[];if(prof.gym)sub.push(prof.gym);
+  if(prof.since){const d=daysBetween(prof.since,today());if(d>=0)sub.push(`승마 ${d+1}일째`)}
+  if(prof.level)sub.push(prof.level);
+  $("#mesub").textContent=sub.join(" · ")||"아래 칸을 채워 주세요.";
+  const lb=prof.lastBackup?` · 마지막 백업 ${prof.lastBackup.slice(5).replace("-",".")}`:" · 아직 백업한 적 없어요";
+  $("#dcount").textContent=`말 ${horses.length}마리 · 기록 ${rides.length}개${lb}`;
+}
+function drawAll(){drawHero();drawStats();drawAlbum();drawRecent();drawHerd();drawFilters();drawMonth();drawPick();drawMe();
+  $("#last").hidden=!rides.some(r=>stepsOf(r).length);
+  $("#fab").hidden=(location.hash.slice(1)!=="month")||!horses.length;
+  if(openId&&!rides.some(x=>x.id===openId))closeOv("#ov")}
+
+/* ---------- 기록 폼 ---------- */
+function drawPick(){
+  if(selHorse&&!horses.some(h=>h.id===selHorse))selHorse=null;
+  if(!selHorse&&horses.length===1)selHorse=horses[0].id;
+  $("#pick").innerHTML=horses.slice().sort((a,b)=>(a.created||0)-(b.created||0)).map(h=>`<button type="button" data-sel="${esc(h.id)}" aria-pressed="${h.id===selHorse}">${face(h)}<span>${esc(h.name)}</span></button>`).join("")
+    +`<button type="button" class="addh" data-hnew><b>+</b>새 말</button>`;
+}
+const MAING=["평보","속보","경속보","구보","마무리"];
+function drawGaits(){const list=showAllG?GAITS:MAING;$("#gaits").innerHTML=list.map(g=>`<button type="button" class="chip" data-g="${g}"><i class="dot" style="background:${gc(g)};margin-right:6px"></i>${g}</button>`).join("")+`<button type="button" class="chip dash" id="moreg">${showAllG?"접기":"더보기"}</button>`}
+function drawSteps(){
+  $("#steps").innerHTML=steps.map((x,i)=>`<div class="step"><span class="gn"><i class="dot" style="background:${gc(x.g)}"></i>${esc(x.g)}</span>
+    <input type="number" min="0" step="5" inputmode="numeric" data-i="${i}" value="${esc(x.min)}" placeholder="0" aria-label="${esc(x.g)} 시간(분)"><span>분</span>
+    <button type="button" data-rm="${i}" aria-label="${esc(x.g)} 빼기">×</button></div>`).join("");
+  autoTotal();
+}
+function autoTotal(){if(!mTouched){const s=sumOf(steps);$("#m").value=s||""}}
+function drawStars(){$("#stars").innerHTML=[1,2,3,4,5].map(i=>`<button type="button" class="${i<=rating?"on":""}" data-r="${i}" aria-label="${i}점">★</button>`).join("")}
+function openForm(date,hid){
+  if(!horses.length){openMaker(null);return}
+  $("#f").reset();editId=null;rating=0;mTouched=false;
+  if(hid)selHorse=hid;else if(!selHorse){const b=buddy();selHorse=b?b.id:null}
+  $("#d").value=date||today();$("#t").value=prof.time||"";$("#c").value=prof.coach||"";
+  steps=Array.isArray(prof.steps)?prof.steps.map(x=>({g:x.g,min:x.min})):[];
+  $("#fh").textContent="오늘의 기승 기록";$("#save").textContent="기록 저장";
+  drawGaits();drawSteps();drawStars();drawPick();openOv("#fv");
+}
+function startEdit(id){
+  const r=rides.find(x=>x.id===id);if(!r)return;openForm(r.date,r.horseId);editId=r.id;
+  $("#t").value=r.time||"";$("#c").value=r.coach||"";$("#g").value=r.good||"";$("#x").value=r.fix||"";$("#n").value=r.note||"";
+  steps=stepsOf(r).map(x=>({g:x.g,min:x.min}));mTouched=!!r.minutes&&+r.minutes!==sumOf(steps);rating=+r.rating||0;
+  drawSteps();if(mTouched)$("#m").value=r.minutes;drawStars();drawPick();
+  $("#fh").textContent="기록 고치기";$("#save").textContent="고친 내용 저장";
+}
+function toast(msg,undo){
+  $("#tmsg").textContent=msg;$("#undo").hidden=!undo;$("#toast").classList.add("show");
+  clearTimeout(tTimer);tTimer=setTimeout(()=>$("#toast").classList.remove("show"),undo?6000:2600);
+}
+
+/* ---------- 시트 ---------- */
+const OVS=["#fv","#ov","#hp","#hv"];
+function openOv(s){$(s).classList.add("open");$(s).setAttribute("aria-hidden","false");document.body.style.overflow="hidden";setTimeout(()=>$(s+" .x")?.focus({preventScroll:true}),30)}
+function closeOv(s){$(s).classList.remove("open");$(s).setAttribute("aria-hidden","true");if(s==="#ov")openId=null;if(s==="#hp")openHorse=null;if(!OVS.some(o=>$(o).classList.contains("open")))document.body.style.overflow=""}
+function openDetail(id){
+  const r=rides.find(x=>x.id===id);if(!r)return;openId=id;const h=horseOf(r),dt=new Date((r.date||today())+"T00:00");
+  $("#sheet").innerHTML=`<button type="button" class="x" data-close aria-label="닫기">×</button>
+    <div class="dhero">${face(h)}<div><b id="dh">${esc(h.name)}</b><span class="meta">${dt.getFullYear()}년 ${dt.getMonth()+1}월 ${dt.getDate()}일 (${W[dt.getDay()]})</span>
+      ${whenText(r)?`<div style="font-weight:700">${esc(whenText(r))}</div>`:""}${r.coach?`<div class="meta">교관 ${esc(r.coach)}</div>`:""}
+      ${r.rating?`<div style="color:var(--gold);font-size:22px;letter-spacing:2px" aria-label="컨디션 ${esc(r.rating)}점">${"★".repeat(+r.rating)}<span style="color:var(--line)">${"★".repeat(5-r.rating)}</span></div>`:""}</div></div>
+    ${stepsOf(r).length?`<span class="lab">운동 구성</span>${compo(r)}`:""}
+    ${r.good?`<p class="note good"><b>잘된 점</b>${esc(r.good)}</p>`:""}${r.fix?`<p class="note fix"><b>고칠 점</b>${esc(r.fix)}</p>`:""}${r.note?`<p class="note"><b>메모</b>${esc(r.note)}</p>`:""}
+    ${!r.good&&!r.fix&&!r.note?`<p class="help">적은 메모가 없어요.</p>`:""}
+    <div class="foot"><button type="button" class="btn sub" data-sdel>삭제</button><button type="button" class="btn" data-sedit>고치기</button></div>`;
+  openOv("#ov");
+}
+function drawMaker(){
+  $("#pv").innerHTML=pony(draft);$("#pvn").textContent=$("#hn").value.trim()||"이름 없는 말";
+  const sw=(id,obj,key,col)=>$(id).innerHTML=Object.keys(obj).map(k=>`<button type="button" data-k="${key}" data-v="${k}" aria-pressed="${draft[key]===k}" aria-label="${k}" title="${k}" style="background:${col(k)}"></button>`).join("");
+  sw("#o-coat",COATS,"coat",k=>COATS[k][0]);sw("#o-mane",MANES,"mane",k=>MANES[k]);
+  $("#o-accent").innerHTML=ACCENTS.map(c=>`<button type="button" data-k="accent" data-v="${c}" aria-pressed="${draft.accent===c}" aria-label="포인트 색" style="background:${c}"></button>`).join("");
+  const ch=(id,obj,key)=>$(id).innerHTML=Object.entries(obj).map(([k,l])=>`<button type="button" class="chip" data-k="${key}" data-v="${k}" aria-pressed="${draft[key]===k}">${l}</button>`).join("");
+  ch("#o-sex",{"여":"여","남":"남","거":"거"},"sex");ch("#o-mark",MARKS,"mark");ch("#o-socks",SOCKS,"socks");
+}
+function openMaker(id){
+  const h=id&&horses.find(x=>x.id===id);draftId=h?h.id:null;
+  draft=h?Object.assign({socks:"none"},h):Object.assign({},defaultLook(Date.now()+""));
+  $("#hn").value=h?h.name:"";$("#ha").value=h&&h.age!==""&&h.age!=null?h.age:"";draft.sex=h?h.sex||"":"";$("#hm").value=h?h.memo||"":"";
+  $("#mh").textContent=h?"말 꾸미기":"새 말 만들기";$("#hdel").hidden=!h;$("#hdel").dataset.ok="";$("#hdel").textContent="이 말 삭제";
+  drawMaker();openOv("#hv");
+}
+
+/* ---------- 백업 ---------- */
+function backupObj(){return{app:"riding-memo",version:2,exported:new Date().toISOString(),profile:prof,horses,rides}}
+function importData(obj){
+  if(!obj||typeof obj!=="object")throw new Error("bad");
+  const H=Array.isArray(obj.horses)?obj.horses:[],R=Array.isArray(obj.rides)?obj.rides:[];
+  if(!H.length&&!R.length&&!obj.profile)throw new Error("empty");
+  const clean=o=>o&&typeof o==="object"&&typeof o.id==="string";
+  let nh=0,nr=0;
+  H.filter(clean).forEach(h=>{const x=Object.assign({},h,{kind:"horse"});const i=horses.findIndex(y=>y.id===x.id);if(i>=0)horses[i]=x;else{horses.push(x);nh++}});
+  R.filter(clean).forEach(r=>{const x=Object.assign({},r,{kind:"ride"});const i=rides.findIndex(y=>y.id===x.id);if(i>=0)rides[i]=x;else{rides.push(x);nr++}});
+  if(obj.profile&&typeof obj.profile==="object"){prof=Object.assign({},prof,obj.profile,{kind:"profile",id:"profile"});if(prof.palette)applyPal(prof.palette)}
+  migrate();persist();fillProfile();drawAll();
+  return [nh,nr];
+}
+function readImport(txt){
+  try{const [nh,nr]=importData(JSON.parse(txt));toast(`불러왔어요 — 말 ${nh}마리, 기록 ${nr}개가 새로 들어왔어요`)}
+  catch(e){toast("불러오지 못했어요. 백업 내용을 다시 확인해 주세요")}
+}
+
+/* ---------- 이벤트 ---------- */
+window.addEventListener("hashchange",route);
+document.addEventListener("click",e=>{
+  const t=e.target;
+  const nr=t.closest("[data-newride]");if(nr){OVS.forEach(closeOv);openForm(null,nr.dataset.newride||null);return}
+  const hn=t.closest("[data-hnew]");if(hn){openMaker(null);return}
+  const hp=t.closest("[data-hprof]");if(hp){openHorseProfile(hp.dataset.hprof);return}
+  const he=t.closest("[data-hedit]");if(he){closeOv("#hp");openMaker(he.dataset.hedit);return}
+  const bd=t.closest("[data-buddy]");if(bd){buddyId=bd.dataset.buddy;drawHero();return}
+  const sl=t.closest("[data-sel]");if(sl){selHorse=sl.dataset.sel;drawPick();return}
+  const op=t.closest("[data-open]");if(op){closeOv("#hp");openDetail(op.dataset.open);return}
+  const pl=t.closest("[data-pal]");if(pl){applyPal(pl.dataset.pal);saveDoc(Object.assign({},prof,{palette:pl.dataset.pal}));return}
+  const pg=t.closest("[data-page]");if(pg){albumPage=+pg.dataset.page;drawAlbum();return}
+  if(t.closest("#clearday")){selDay=null;drawMonth();return}
+  const ov=t.closest(".ov");if(ov&&(t===ov||t.closest("[data-close]"))){closeOv("#"+ov.id);return}
+});
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape")OVS.forEach(closeOv);
+  if((e.key==="Enter"||e.key===" ")&&e.target.matches(".buddy[data-hprof]")){e.preventDefault();openHorseProfile(e.target.dataset.hprof)}
+});
+$("#hv").addEventListener("click",e=>{const o=e.target.closest("[data-k]");if(o){const k=o.dataset.k,v=o.dataset.v;draft[k]=(k==="sex"&&draft[k]===v)?"":v;drawMaker()}});
+$("#hn").addEventListener("input",()=>{$("#pvn").textContent=$("#hn").value.trim()||"이름 없는 말"});
+$("#rand").addEventListener("click",()=>{Object.assign(draft,defaultLook(Math.random()+""));drawMaker()});
+$("#hsave").addEventListener("click",()=>{
+  const name=$("#hn").value.trim();if(!name){$("#hn").focus();toast("말 이름을 적어 주세요");return}
+  const old=draftId&&horses.find(x=>x.id===draftId);
+  const h={kind:"horse",id:draftId||uid("h"),name,memo:$("#hm").value.trim(),age:$("#ha").value===""?"":Math.max(0,Math.min(40,parseInt($("#ha").value,10)||0)),sex:SEXES[draft.sex]?draft.sex:"",
+    coat:draft.coat,mane:draft.mane,fore:draft.fore,mark:draft.mark,socks:draft.socks||"none",eye:draft.eye,acc:draft.acc,accent:draft.accent,created:old?.created||Date.now()};
+  if(!old){selHorse=h.id;buddyId=h.id}
+  rides.filter(r=>r.horseId===h.id&&r.horse!==name).forEach(r=>{r.horse=name});
+  saveDoc(h);closeOv("#hv");toast(old?"말을 꾸몄어요":`${jo(name,"이","가")} 마구간에 들어왔어요`);
+});
+$("#hdel").addEventListener("click",()=>{
+  const h=horses.find(x=>x.id===draftId);if(!h)return;
+  const n=rides.filter(r=>r.horseId===h.id).length;
+  if($("#hdel").dataset.ok!==h.id){$("#hdel").dataset.ok=h.id;$("#hdel").textContent=n?`기록 ${n}개는 남아요 — 정말 삭제?`:"정말 삭제할까요?";return}
+  removeDoc(h);closeOv("#hv");toast(`${jo(h.name,"을","를")} 삭제했어요`);
+});
+$("#gaits").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.id==="moreg"){showAllG=!showAllG;drawGaits();return}const g=b.dataset.g;if(!g)return;steps.push({g,min:""});drawSteps();$("#steps").lastElementChild?.querySelector("input")?.focus()});
+$("#steps").addEventListener("input",e=>{const i=e.target.dataset.i;if(i==null)return;steps[+i].min=e.target.value?Math.max(0,parseInt(e.target.value,10)||0):"";autoTotal()});
+$("#steps").addEventListener("click",e=>{const i=e.target.dataset.rm;if(i==null)return;steps.splice(+i,1);drawSteps()});
+$("#m").addEventListener("input",()=>{mTouched=$("#m").value!==""});
+$("#last").addEventListener("click",()=>{
+  const pool=rides.filter(x=>stepsOf(x).length).sort(byNew);
+  const r=pool.find(x=>selHorse&&x.horseId===selHorse)||pool[0];if(!r)return;
+  steps=stepsOf(r).map(x=>({g:x.g,min:x.min}));mTouched=false;drawSteps();
+  if(!$("#t").value&&r.time)$("#t").value=r.time;if(!$("#c").value&&r.coach)$("#c").value=r.coach;
+});
+$("#stars").addEventListener("click",e=>{const r=+e.target.dataset.r;if(!r)return;rating=rating===r?0:r;drawStars()});
+$("#f").addEventListener("submit",e=>{
+  e.preventDefault();
+  const h=horses.find(x=>x.id===selHorse);
+  if(!h){toast("탄 말을 골라 주세요");$("#pick").scrollIntoView({block:"center"});return}
+  const old=editId?rides.find(x=>x.id===editId):null;
+  const r={kind:"ride",id:editId||uid("r"),date:$("#d").value||today(),time:$("#t").value||"",
+    minutes:$("#m").value?Math.max(0,parseInt($("#m").value,10)||0):"",horseId:h.id,horse:h.name,coach:$("#c").value.trim(),
+    steps:steps.map(x=>({g:x.g,min:x.min})),gaits:[...new Set(steps.map(x=>x.g))],rating,
+    good:$("#g").value.trim(),fix:$("#x").value.trim(),note:$("#n").value.trim(),created:old?.created||Date.now()};
+  const wasEdit=!!editId;if(!wasEdit){newId=r.id;buddyId=h.id}
+  closeOv("#fv");saveDoc(r);editId=null;
+  if(!wasEdit&&location.hash!=="#home"&&location.hash!==""){location.hash="home"}
+  const n=rides.length;
+  toast(wasEdit?"고쳤어요":(n%10===0?`${n}번째 리본 말 인형를 모았어요!`:`${n}번째 말 인형를 모았어요!`));
+});
+$("#list").addEventListener("click",e=>{
+  const ed=e.target.dataset.edit,dl=e.target.dataset.del;
+  if(dl){const r=rides.find(x=>x.id===dl);if(r){lastDel=r;removeDoc(r);toast("기록을 삭제했어요",true)}}
+  if(ed)startEdit(ed);
+});
+$("#ov").addEventListener("click",e=>{
+  if(e.target.closest("[data-sedit]")){const id=openId;closeOv("#ov");startEdit(id);return}
+  if(e.target.closest("[data-sdel]")){const r=rides.find(x=>x.id===openId);closeOv("#ov");if(r){lastDel=r;removeDoc(r);toast("기록을 삭제했어요",true)}}
+});
+$("#cal").addEventListener("click",e=>{
+  const b=e.target.closest("[data-day]");if(!b)return;const ds=b.dataset.day,rs=rides.filter(r=>r.date===ds);
+  if(!rs.length){openForm(ds);return}
+  if(rs.length===1){openDetail(rs[0].id);return}
+  selDay=selDay===ds?null:ds;drawMonth();$("#list").scrollIntoView({behavior:"smooth",block:"start"});
+});
+$("#mprev").addEventListener("click",()=>{mM--;if(mM<1){mM=12;mY--}selDay=null;drawMonth()});
+$("#mnext").addEventListener("click",()=>{mM++;if(mM>12){mM=1;mY++}selDay=null;drawMonth()});
+$("#undo").addEventListener("click",()=>{if(lastDel){saveDoc(lastDel);lastDel=null;$("#toast").classList.remove("show")}});
+$("#q").addEventListener("input",drawList);$("#fh2").addEventListener("change",drawList);
+$("#p-steps-last").addEventListener("click",()=>{const r=rides.filter(x=>stepsOf(x).length).sort(byNew)[0];if(!r){toast("운동 구성이 있는 기록이 아직 없어요");return}pSteps=stepsOf(r).map(x=>({g:x.g,min:x.min}));drawPSteps()});
+$("#p-steps-clear").addEventListener("click",()=>{pSteps=[];drawPSteps()});
+$("#p-save").addEventListener("click",()=>{
+  const g=$("#p-goal").value;
+  saveDoc(Object.assign({},prof,{kind:"profile",id:"profile",nick:$("#p-nick").value.trim(),since:$("#p-since").value||"",gym:$("#p-gym").value.trim(),level:$("#p-level").value.trim(),
+    coach:$("#p-coach").value.trim(),time:$("#p-time").value||"",goal:g===""?"":Math.max(0,Math.min(60,parseInt(g,10)||0)),steps:pSteps.map(x=>({g:x.g,min:x.min}))}));
+  toast("설정을 저장했어요");
+});
+$("#bkSave").addEventListener("click",()=>{
+  prof.lastBackup=today();persist();drawMe();
+  const blob=new Blob([JSON.stringify(backupObj(),null,1)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`승마일지-백업-${today()}.json`;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast("백업 파일을 저장했어요");
+});
+$("#bkLoad").addEventListener("click",()=>$("#bkFile").click());
+$("#bkFile").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;readImport(await f.text());e.target.value=""});
+$("#pasteGo").addEventListener("click",()=>{const v=$("#pasteIn").value.trim();if(!v){toast("먼저 붙여 넣어 주세요");return}readImport(v);$("#pasteIn").value=""});
+
+/* ---------- 앱 설치 ---------- */
+let deferred=null;
+const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;if(!standalone)$("#installBox").hidden=false});
+$("#installBtn").addEventListener("click",async()=>{if(deferred){deferred.prompt();await deferred.userChoice.catch(()=>{});deferred=null;$("#installBox").hidden=true}else toast("브라우저 메뉴의 '홈 화면에 추가'를 눌러 주세요")});
+if(!standalone&&/iphone|ipad|ipod/i.test(navigator.userAgent)){$("#installBox").hidden=false;$("#installTxt").textContent="Safari 아래쪽 공유 버튼 → '홈 화면에 추가'를 누르면 앱처럼 설치돼요.";$("#installBtn").hidden=true}
+window.addEventListener("appinstalled",()=>{$("#installBox").hidden=true;toast("설치했어요! 홈 화면에서 열어 보세요")});
+if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+
+/* ---------- 시작 ---------- */
+rides=lsLoad(LS,[]);horses=lsLoad(LSH,[]);prof=Object.assign({kind:"profile",id:"profile"},lsLoad(LSP,{}));
+let pk="mint";try{pk=prof.palette||localStorage.getItem(LSC)||"mint"}catch(e){}
+applyPal(pk);migrate();drawGaits();fillProfile();drawAll();route();
+}
+</script>
+</body>
+</html>
