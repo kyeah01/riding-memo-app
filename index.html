@@ -203,8 +203,8 @@ textarea{min-height:76px;resize:vertical}
 .pstats .num{font-size:22px}.pstats small{display:block;color:var(--mute);font-size:12px}
 .maker{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
 .preview{background:var(--sky);border-radius:22px;padding:14px;text-align:center;position:sticky;top:-10px;z-index:2;border:2px solid var(--line)}
-#pv{width:min(224px,100%);aspect-ratio:1;margin:0 auto;display:grid;place-items:center}
-#pv > svg{display:block;width:100%;height:100%}
+#pv{position:relative;width:100%;height:clamp(160px,54vw,218px);min-height:clamp(160px,54vw,218px);max-height:clamp(160px,54vw,218px);margin:0 auto;overflow:hidden;contain:strict}
+#pv > svg{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:218px;margin:auto;overflow:hidden}
 .preview .pn{font:400 22px var(--fd);min-height:28px}
 .sw{display:flex;flex-wrap:wrap;gap:10px}
 .sw button{width:44px;height:44px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 2px var(--line);cursor:pointer;padding:0}
@@ -384,7 +384,7 @@ input,textarea,select,.step{border-width:1px;border-radius:11px}
 
 <!-- 설정 -->
 <section class="view" id="v-settings"><div class="wrap">
-  <div class="top"><div><p>내 정보와 기본값</p><h1>설정</h1></div></div>
+  <div class="top"><div><p>내 정보와 기본값 · v9</p><h1>설정</h1></div></div>
   <div class="card">
     <div class="me"><div class="av" id="av">나</div><div><h2 id="mename">내 정보</h2><p id="mesub"></p></div></div>
     <div class="row2">
@@ -495,7 +495,7 @@ input,textarea,select,.step{border-width:1px;border-radius:11px}
   <button type="button" class="x" data-close aria-label="닫기">×</button>
   <h2 id="mh">말 꾸미기</h2>
   <div class="maker">
-    <div><div class="preview"><div id="pv"></div><div class="pn" id="pvn"></div>
+    <div><div class="preview"><div id="pv"><svg class="pony plush" viewBox="-45 -80 600 600" width="600" height="600" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg></div><div class="pn" id="pvn"></div>
       <button type="button" class="chip" id="rand">아무렇게나 꾸미기</button></div></div>
     <div>
       <label for="hn" style="margin-top:4px">이름</label><input id="hn" maxlength="20" placeholder="예: 바람이">
@@ -574,12 +574,15 @@ if(typeof HORSE_SHAPE_MAPS!=="undefined"){
   $("#horse-shape-defs").innerHTML=Object.entries(HORSE_SHAPE_MAPS).map(([k,url])=>
     `<filter id="horse-shape-${k}" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" x="-55" y="-90" width="620" height="650" color-interpolation-filters="sRGB"><feImage href="${url}" x="-55" y="-90" width="620" height="650" preserveAspectRatio="none" result="map"/><feDisplacementMap in="SourceGraphic" in2="map" scale="256" xChannelSelector="R" yChannelSelector="G"/></filter>`).join("");
 }
-function pony(h){
+function ponyContent(h){
   const key=shapeKey(h), changed=typeof HORSE_SHAPE_MAPS!=="undefined"&&Object.hasOwn(HORSE_SHAPE_MAPS,key);
   // Every body uses the same coordinate system and ground line (y=510).
   // Do not auto-fit to its bounds: that would rescale the head and make the card jump.
-  const frame="-45 -80 600 600", layers=plushLayers(h);
-  return `<svg class="pony plush" viewBox="${frame}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${changed?`<g filter="url(#horse-shape-${key})">${layers}</g>`:layers}</svg>`;
+  const layers=plushLayers(h);
+  return changed?`<g filter="url(#horse-shape-${key})">${layers}</g>`:layers;
+}
+function pony(h){
+  return `<svg class="pony plush" viewBox="-45 -80 600 600" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${ponyContent(h)}</svg>`;
 }
 
 /* ---------- 운동 ---------- */
@@ -864,7 +867,12 @@ function openDetail(id){
   openOv("#ov");
 }
 function drawMaker(){
-  $("#pv").innerHTML=pony(draft);$("#pvn").textContent=$("#hn").value.trim()||"이름 없는 말";
+  $("#pv > svg").innerHTML=ponyContent(draft);$("#pvn").textContent=$("#hn").value.trim()||"이름 없는 말";
+  // Keep the option buttons mounted, preserving focus and scroll position.
+  if($("#o-build").children.length){
+    document.querySelectorAll("#hv [data-k]").forEach(el=>el.setAttribute("aria-pressed",String(draft[el.dataset.k]===el.dataset.v)));
+    return;
+  }
   const sw=(id,obj,key,col)=>$(id).innerHTML=Object.keys(obj).map(k=>`<button type="button" data-k="${key}" data-v="${k}" aria-pressed="${draft[key]===k}" aria-label="${k}" title="${k}" style="background:${col(k)}"></button>`).join("");
   sw("#o-coat",COATS,"coat",k=>COATS[k][0]);sw("#o-mane",MANES,"mane",k=>MANES[k]);
   const ch=(id,obj,key)=>$(id).innerHTML=Object.entries(obj).map(([k,l])=>`<button type="button" class="chip" data-k="${key}" data-v="${k}" aria-pressed="${draft[key]===k}">${l}</button>`).join("");
@@ -1009,7 +1017,7 @@ window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;
 $("#installBtn").addEventListener("click",async()=>{if(deferred){deferred.prompt();await deferred.userChoice.catch(()=>{});deferred=null;$("#installBox").hidden=true}else toast("브라우저 메뉴의 '홈 화면에 추가'를 눌러 주세요")});
 if(!standalone&&/iphone|ipad|ipod/i.test(navigator.userAgent)){$("#installBox").hidden=false;$("#installTxt").textContent="Safari 아래쪽 공유 버튼 → '홈 화면에 추가'를 누르면 앱처럼 설치돼요.";$("#installBtn").hidden=true}
 window.addEventListener("appinstalled",()=>{$("#installBox").hidden=true;toast("설치했어요! 홈 화면에서 열어 보세요")});
-if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 
 /* ---------- 실제 저장 파일 ---------- */
