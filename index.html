@@ -498,6 +498,8 @@ input,textarea,select,.step{border-width:1px;border-radius:11px}
       <button type="button" class="chip" id="rand">아무렇게나 꾸미기</button></div></div>
     <div>
       <label for="hn" style="margin-top:4px">이름</label><input id="hn" maxlength="20" placeholder="예: 바람이">
+      <span class="lab">체형</span><div class="chips" id="o-build"></div>
+      <span class="lab">다리 길이</span><div class="chips" id="o-leg-length"></div>
       <span class="lab">털색</span><div class="sw" id="o-coat"></div>
       <span class="lab">갈기 길이</span><div class="chips" id="o-mane-length"></div>
       <span class="lab">갈기색</span><div class="sw" id="o-mane"></div>
@@ -518,6 +520,8 @@ input,textarea,select,.step{border-width:1px;border-radius:11px}
 
 <div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="undo" type="button" hidden>되돌리기</button></div>
 
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" style="position:absolute;overflow:hidden;pointer-events:none"><defs id="horse-shape-defs"></defs></svg>
+<script src="./body-shapes.js"></script>
 <script src="./file-sync.js"></script>
 <script>
 {
@@ -528,6 +532,8 @@ const LS="riding-memo-v1",LSH="riding-memo-horses-v1",LSP="riding-memo-profile-v
 /* ---------- 말 꾸미기 옵션 ---------- */
 const COATS={"갈색":["#9a5d39"],"밤색":["#d48242"],"흑마":["#323034"],"백마":["#e4dfd3"],"회색":["#9b9fa1"],"황금색":["#d9b56e"],"크림":["#e7cda5"],"얼룩":["#e0d8cb"]};
 const MANES={"검정":"#302b2c","진갈색":"#77523d","금발":"#dac08e","흰색":"#e5dfd3","붉은색":"#a34b35","회색":"#908c88"};
+const BUILDS={slim:"늘씬",normal:"보통",round:"통통"};
+const LEG_LENGTHS={short:"짧게",normal:"보통",long:"길게"};
 const MANE_LENGTHS={short:"짧게",medium:"중간",long:"길게"};
 const MARKS={none:"없음",star:"별",stripe:"가는 줄",blaze:"넓은 줄",snip:"코끝"};
 const EYES={round:"동글",sparkle:"반짝",sleepy:"졸린",angry:"화난"};
@@ -536,7 +542,7 @@ const profile=h=>[/^\d+$/.test(String(h.age??""))?h.age+"살":"",SEXES[h.sex]?h.
 const ACCS={none:"없음",bow:"리본",flower:"꽃",bridle:"굴레"};
 function hash(s){let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)}
 function pickK(o,n){const k=Object.keys(o);return k[n%k.length]}
-function defaultLook(seed){const h=hash(seed);return{coat:pickK(COATS,h),mane:pickK(MANES,h>>3),fore:"short",maneLength:pickK(MANE_LENGTHS,h>>4),mark:pickK(MARKS,h>>7),socks:pickK(SOCKS,h>>9),eye:"round",acc:"none"}}
+function defaultLook(seed){const h=hash(seed);return{coat:pickK(COATS,h),mane:pickK(MANES,h>>3),fore:"short",build:pickK(BUILDS,h>>2),legLength:pickK(LEG_LENGTHS,h>>6),maneLength:pickK(MANE_LENGTHS,h>>4),mark:pickK(MARKS,h>>7),socks:pickK(SOCKS,h>>9),eye:"round",acc:"none"}}
 const coatOf=h=>COATS[h.coat]||COATS["갈색"];
 const maneOf=h=>MANES[h.mane]||"#2a1d18";
 
@@ -559,8 +565,18 @@ function plushLayers(h){
 function face(h){
   return `<svg class="face plush" viewBox="${h.maneLength==="short"||h.maneLength==="medium"?"40 0 280 255":"0 0 300 255"}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${plushLayers(h)}</svg>`;
 }
+// One shared SVG filter per combination; all texture layers are composited
+// before warping. Facial avatars deliberately retain their original proportions.
+const shapeValue=(options,value)=>Object.hasOwn(options,value)?value:"normal";
+const shapeKey=h=>shapeValue(BUILDS,h.build)+"-"+shapeValue(LEG_LENGTHS,h.legLength);
+if(typeof HORSE_SHAPE_MAPS!=="undefined"){
+  $("#horse-shape-defs").innerHTML=Object.entries(HORSE_SHAPE_MAPS).map(([k,url])=>
+    `<filter id="horse-shape-${k}" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" x="-55" y="-90" width="620" height="650" color-interpolation-filters="sRGB"><feImage href="${url}" x="-55" y="-90" width="620" height="650" preserveAspectRatio="none" result="map"/><feDisplacementMap in="SourceGraphic" in2="map" scale="256" xChannelSelector="R" yChannelSelector="G"/></filter>`).join("");
+}
 function pony(h){
-  return `<svg class="pony plush" viewBox="0 0 510 512" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${plushLayers(h)}</svg>`;
+  const key=shapeKey(h), changed=typeof HORSE_SHAPE_MAPS!=="undefined"&&Object.hasOwn(HORSE_SHAPE_MAPS,key);
+  const frame=changed?HORSE_SHAPE_FRAMES[key]:"0 0 510 512", layers=plushLayers(h);
+  return `<svg class="pony plush" viewBox="${frame}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${changed?`<g filter="url(#horse-shape-${key})">${layers}</g>`:layers}</svg>`;
 }
 
 /* ---------- 운동 ---------- */
@@ -849,11 +865,12 @@ function drawMaker(){
   const sw=(id,obj,key,col)=>$(id).innerHTML=Object.keys(obj).map(k=>`<button type="button" data-k="${key}" data-v="${k}" aria-pressed="${draft[key]===k}" aria-label="${k}" title="${k}" style="background:${col(k)}"></button>`).join("");
   sw("#o-coat",COATS,"coat",k=>COATS[k][0]);sw("#o-mane",MANES,"mane",k=>MANES[k]);
   const ch=(id,obj,key)=>$(id).innerHTML=Object.entries(obj).map(([k,l])=>`<button type="button" class="chip" data-k="${key}" data-v="${k}" aria-pressed="${draft[key]===k}">${l}</button>`).join("");
-  ch("#o-mane-length",MANE_LENGTHS,"maneLength");ch("#o-sex",{"여":"여","남":"남","거":"거"},"sex");ch("#o-mark",MARKS,"mark");ch("#o-socks",SOCKS,"socks");
+  ch("#o-build",BUILDS,"build");ch("#o-leg-length",LEG_LENGTHS,"legLength");ch("#o-mane-length",MANE_LENGTHS,"maneLength");ch("#o-sex",{"여":"여","남":"남","거":"거"},"sex");ch("#o-mark",MARKS,"mark");ch("#o-socks",SOCKS,"socks");
 }
 function openMaker(id){
   const h=id&&horses.find(x=>x.id===id);draftId=h?h.id:null;
   draft=h?Object.assign({socks:"none",maneLength:"long"},h):Object.assign({},defaultLook(Date.now()+""));
+  draft.build=shapeValue(BUILDS,draft.build);draft.legLength=shapeValue(LEG_LENGTHS,draft.legLength);
   $("#hn").value=h?h.name:"";$("#ha").value=h&&h.age!==""&&h.age!=null?h.age:"";draft.sex=h?h.sex||"":"";$("#hm").value=h?h.memo||"":"";
   $("#mh").textContent=h?"말 꾸미기":"새 말 만들기";$("#hdel").hidden=!h;$("#hdel").dataset.ok="";$("#hdel").textContent="이 말 삭제";
   drawMaker();openOv("#hv");
@@ -905,7 +922,7 @@ $("#hsave").addEventListener("click",()=>{
   const name=$("#hn").value.trim();if(!name){$("#hn").focus();toast("말 이름을 적어 주세요");return}
   const old=draftId&&horses.find(x=>x.id===draftId);
   const h={kind:"horse",id:draftId||uid("h"),name,memo:$("#hm").value.trim(),age:$("#ha").value===""?"":Math.max(0,Math.min(40,parseInt($("#ha").value,10)||0)),sex:SEXES[draft.sex]?draft.sex:"",
-    coat:draft.coat,mane:draft.mane,fore:draft.fore,maneLength:MANE_LENGTHS[draft.maneLength]?draft.maneLength:"long",mark:draft.mark,socks:draft.socks||"none",eye:draft.eye,acc:draft.acc,accent:old?.accent,created:old?.created||Date.now()};
+    coat:draft.coat,mane:draft.mane,fore:draft.fore,build:shapeValue(BUILDS,draft.build),legLength:shapeValue(LEG_LENGTHS,draft.legLength),maneLength:MANE_LENGTHS[draft.maneLength]?draft.maneLength:"long",mark:draft.mark,socks:draft.socks||"none",eye:draft.eye,acc:draft.acc,accent:old?.accent,created:old?.created||Date.now()};
   if(!old){selHorse=h.id;buddyId=h.id}
   rides.filter(r=>r.horseId===h.id&&r.horse!==name).forEach(r=>{r.horse=name});
   saveDoc(h);closeOv("#hv");toast(old?"말을 꾸몄어요":`${jo(name,"이","가")} 마구간에 들어왔어요`);
